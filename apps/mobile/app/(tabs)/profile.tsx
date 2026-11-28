@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Alert, Image, StyleSheet, View } from 'react-native';
@@ -56,8 +56,19 @@ export default function ProfileScreen() {
   const unreadMessages = unreadQuery.data?.unreadCount ?? 0;
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { displayName: '', bio: '' },
+    defaultValues: { displayName: '', email: '', bio: '' },
   });
+  const { reset: resetProfileForm } = profileForm;
+
+  useEffect(() => {
+    if (profileQuery.data) {
+      resetProfileForm({
+        displayName: profileQuery.data.displayName ?? '',
+        email: profileQuery.data.email ?? '',
+        bio: profileQuery.data.bio ?? '',
+      });
+    }
+  }, [profileQuery.data, resetProfileForm]);
   const passwordForm = useForm<PasswordValues>({
     resolver: zodResolver(passwordSchema),
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
@@ -159,6 +170,20 @@ export default function ProfileScreen() {
                   name="displayName"
                   render={({ field: { onBlur, onChange, value } }) => (
                     <TextField label={t('profile.displayName')} value={value ?? ''} onBlur={onBlur} onChangeText={onChange} placeholder={user.displayName ?? ''} error={profileForm.formState.errors.displayName ? t('common.required') : undefined} />
+                  )}
+                />
+                <Controller
+                  control={profileForm.control}
+                  name="email"
+                  render={({ field: { onBlur, onChange, value } }) => (
+                    <TextField
+                      label="Email"
+                      value={value ?? ''}
+                      onBlur={onBlur}
+                      onChangeText={onChange}
+                      placeholder="example@gmail.com"
+                      error={profileForm.formState.errors.email ? 'Düzgün email daxil edin' : undefined}
+                    />
                   )}
                 />
                 <Controller

@@ -22,6 +22,13 @@ import { useTheme } from '@/providers/ThemeProvider';
 
 type PaymentMethod = 'CARD' | 'CASH_ON_DELIVERY' | 'BANK_TRANSFER';
 
+function normalizeAzPhone(value?: string | null) {
+  let digits = (value ?? '').replace(/\D/g, '');
+  if (digits.startsWith('994')) digits = digits.slice(3);
+  else if (digits.startsWith('0')) digits = digits.slice(1);
+  return digits.slice(0, 9);
+}
+
 export default function CheckoutScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -40,7 +47,8 @@ export default function CheckoutScreen() {
   const [method, setMethod] = useState<PaymentMethod>('CASH_ON_DELIVERY');
 
   const [fullName, setFullName] = useState(userQuery.data?.displayName ?? userQuery.data?.username ?? '');
-  const [phone, setPhone] = useState(userQuery.data?.phone ?? '');
+  const [phone, setPhone] = useState(normalizeAzPhone(userQuery.data?.phone));
+  const [fieldErrors, setFieldErrors] = useState<{ fullName?: string; phone?: string; city?: string; address?: string; email?: string }>({});
   const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
@@ -53,7 +61,7 @@ export default function CheckoutScreen() {
   useEffect(() => {
     if (!userQuery.data) return;
     setFullName((current) => current || userQuery.data.displayName || userQuery.data.username || '');
-    setPhone((current) => current || userQuery.data.phone || '');
+    setPhone((current) => current || normalizeAzPhone(userQuery.data.phone));
   }, [userQuery.data]);
 
   // Never leave the card option selected when the provider is not configured.
@@ -66,7 +74,7 @@ export default function CheckoutScreen() {
   const mutation = useMutation({
     mutationFn: () =>
       ordersApi.create({
-        shippingAddress: { fullName, phone, city, address, postalCode: postalCode || undefined },
+        shippingAddress: { fullName: fullName.trim(), phone: `+994${phone}`, city: city.trim(), address: address.trim(), postalCode: postalCode.trim() || undefined },
         promoCode: promoCode || undefined,
         paymentMethod: method,
         // Only the simulated card path sends details; cash and transfer have
@@ -107,10 +115,23 @@ export default function CheckoutScreen() {
     setError(undefined);
     setPlaced(undefined);
     setCardDeclined(false);
-    if (!fullName || !phone || !city || !address) {
-      setError(new Error(t('checkout.required')));
-      return;
+
+    const nextErrors: typeof fieldErrors = {};
+    const cleanName = fullName.trim();
+    const cleanCity = city.trim();
+    const cleanAddress = address.trim();
+    const email = userQuery.data?.email?.trim() ?? '';
+
+    if (cleanName.length < 2) nextErrors.fullName = 'Ad və soyad ən azı 2 simvol olmalıdır';
+    if (!/^\d{9}$/.test(phone)) nextErrors.phone = 'Telefon nömrəsi +994-dən sonra 9 rəqəm olmalıdır';
+    if (cleanCity.length < 2) nextErrors.city = 'Şəhər ən azı 2 simvol olmalıdır';
+    if (cleanAddress.length < 5) nextErrors.address = 'Ünvan ən azı 5 simvol olmalıdır';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      nextErrors.email = 'Profilinizdə düzgün email qeyd edin';
     }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     if (method === 'CARD' && configQuery.data?.mocked) {
       // Checked here as well as on the field so the button never posts a card
       // the server is going to reject — the API requires these too.
@@ -164,10 +185,63 @@ export default function CheckoutScreen() {
           </Card>
         ) : (
           <Card style={styles.form}>
-            <TextField label={t('checkout.fullName')} value={fullName} onChangeText={setFullName} autoCapitalize="words" />
-            <TextField label={t('checkout.phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-            <TextField label={t('checkout.city')} value={city} onChangeText={setCity} />
-            <TextField label={t('checkout.address')} value={address} onChangeText={setAddress} multiline numberOfLines={3} style={styles.multiline} />
+            <TextField
+              label={t('checkout.fullName')}
+              value={fullName}
+              onChangeText={(value) => {
+                setFullName(value);
+                setFieldErrors((current) => ({ ...current, fullName: undefined }));
+              }}
+              autoCapitalize="words"
+              error={fieldErrors.fullName}
+            />
+            <View style={styles.phoneRow}>
+              <View style={[styles.phonePrefix, { backgroundColor: colors.surface, borderColor: fieldErrors.phone ? colors.danger : colors.border }]}>
+                <AppText color={colors.text}>+994</AppText>
+              </View>
+              <TextField
+                label={t('checkout.phone')}
+                value={phone}
+                onChangeText={(value) => {
+                  let digits = value.replace(/\D/g, '');
+                  if (digits.startsWith('994')) digits = digits.slice(3);
+                  else if (digits.startsWith('0')) digits = digits.slice(1);
+                  setPhone(digits.slice(0, 9));
+                  setFieldErrors((current) => ({ ...current, phone: undefined }));
+                }}
+                keyboardType="number-pad"
+                placeholder="501234567"
+                maxLength={9}
+                error={fieldErrors.phone}
+                containerStyle={styles.phoneInput}
+              />
+            </View>
+            {fieldErrors.email ? (
+              <AppText variant="caption" color={colors.danger}>
+                {fieldErrors.email}. Profil bölməsinə daxil olub emailinizi yeniləyin.
+              </AppText>
+            ) : null}
+            <TextField
+              label={t('checkout.city')}
+              value={city}
+              onChangeText={(value) => {
+                setCity(value);
+                setFieldErrors((current) => ({ ...current, city: undefined }));
+              }}
+              error={fieldErrors.city}
+            />
+            <TextField
+              label={t('checkout.address')}
+              value={address}
+              onChangeText={(value) => {
+                setAddress(value);
+                setFieldErrors((current) => ({ ...current, address: undefined }));
+              }}
+              multiline
+              numberOfLines={3}
+              style={styles.multiline}
+              error={fieldErrors.address}
+            />
             <TextField label={t('checkout.postalCode')} value={postalCode} onChangeText={setPostalCode} />
             <TextField label={t('checkout.promoCode')} value={promoCode} onChangeText={setPromoCode} autoCapitalize="characters" />
 
@@ -282,6 +356,9 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   form: { gap: 14 },
   multiline: { minHeight: 84, textAlignVertical: 'top' },
+  phoneRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  phonePrefix: { height: 48, minWidth: 66, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
+  phoneInput: { flex: 1 },
   summary: { gap: 8, borderTopWidth: 1, paddingTop: 12 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   methods: { gap: 10 },

@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 export const profileSchema = z.object({
   displayName: z.string().trim().max(80).optional(),
+  email: z.union([
+    z.string().trim().toLowerCase().email('Düzgün email daxil edin').max(320),
+    z.literal(''),
+  ]).optional(),
   bio: z.string().trim().max(500).optional(),
 });
 

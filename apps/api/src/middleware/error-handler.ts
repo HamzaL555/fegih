@@ -15,7 +15,10 @@ export function errorHandler(error: unknown, request: Request, response: Respons
   if (error instanceof ZodError) {
     normalized = ApiError.badRequest('The submitted data is invalid', formatZodError(error));
   } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    if (error.code === 'P2002') normalized = ApiError.conflict('A record with the same unique value already exists', error.meta);
+    if (error.code === 'P2002') {
+      request.log?.error({ uniqueTarget: error.meta?.target, meta: error.meta }, 'Duplicate unique value detected');
+      normalized = ApiError.conflict('A record with the same unique value already exists', error.meta);
+    }
     if (error.code === 'P2025') normalized = ApiError.notFound();
     if (error.code === 'P2003') normalized = ApiError.badRequest('A related record does not exist');
     // P2028: the transaction was closed or timed out (common on pooled

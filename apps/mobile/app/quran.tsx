@@ -18,12 +18,13 @@ export default function QuranScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const searchParams = useLocalSearchParams();
+  const params = useLocalSearchParams<{ search?: string }>();
+  const searchParam = Array.isArray(params.search) ? params.search[0] : params.search;
+  const search = searchParam || '';
 
   const locale = useAppLocale();
   // The search term lives in the URL so refreshing keeps the same results.
-  const search = (searchParams as any)?.get('search') || '';
-
+  
   const setSearch = useCallback(
     (value: string) => {
       router.replace(`/quran?search=${encodeURIComponent(value)}`);

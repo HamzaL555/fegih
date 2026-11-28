@@ -21,11 +21,8 @@ export default function LeaderboardScreen() {
   const router = useRouter();
   const searchParams = useLocalSearchParams();
 
-  // Page lives in the URL so refreshing or sharing the link keeps the same
-  // position. Defaults to page 1 when the param is missing or invalid.
-  const urlPage = Number((searchParams as any)?.get('page'));
+  const urlPage = Number(searchParams.page);
   const page = Number.isFinite(urlPage) && urlPage >= 1 ? urlPage : 1;
-
   const setPage = useCallback(
     (next: number) => {
       const clamped = Math.max(1, next);

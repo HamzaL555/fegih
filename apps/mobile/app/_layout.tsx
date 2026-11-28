@@ -1,3 +1,4 @@
+
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 function Navigation() {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -32,10 +34,10 @@ function Navigation() {
 
 export default function RootLayout() {
   return (
-    <ErrorBoundary>
-      <AppProviders>
+    <AppProviders>
+      <ErrorBoundary>
         <Navigation />
-      </AppProviders>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </AppProviders>
   );
 }

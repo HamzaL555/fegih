@@ -9,6 +9,7 @@ import { serializeUser, userWithRoles } from '../auth/service.js';
 
 const updateProfileSchema = z.object({
   username: z.string().trim().min(3).max(32).regex(/^[a-zA-Z0-9_çğıöşüÇĞİÖŞÜ.-]+$/u).optional(),
+  email: z.string().trim().toLowerCase().email().max(320).optional().or(z.literal('')),
   displayName: z.string().trim().min(2).max(120).optional(),
   profileImage: z.string().url().max(2048).nullable().optional(),
   avatarUrl: z.string().url().max(2048).nullable().optional(),
@@ -32,11 +33,29 @@ usersRouter.patch('/me', writeLimiter, async (request, response) => {
     const duplicate = await prisma.user.findFirst({ where: { username: { equals: input.username, mode: 'insensitive' }, id: { not: request.user!.id } }, select: { id: true } });
     if (duplicate) throw ApiError.conflict('Bu username artıq istifadə olunur', { field: 'username' });
   }
+  if (input.email) {
+  const duplicateEmail = await prisma.user.findFirst({
+    where: {
+      email: { equals: input.email, mode: 'insensitive' },
+      id: { not: request.user!.id },
+      deletedAt: null,
+    },
+    select: { id: true },
+  });
+
+  if (duplicateEmail) {
+    throw ApiError.conflict('Bu email artıq istifadə olunur', { field: 'email' });
+  }
+}
   const { profileImage, ...rest } = input;
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id: request.user!.id },
-      data: { ...rest, ...(profileImage !== undefined ? { avatarUrl: profileImage } : {}) },
+      data: {
+        ...rest,
+        ...(rest.email !== undefined ? { email: rest.email || null } : {}),
+        ...(profileImage !== undefined ? { avatarUrl: profileImage } : {}),
+},
       select: userWithRoles,
     });
     if (rest.preferredLocale) await tx.userPreference.upsert({ where: { userId: updated.id }, update: { language: rest.preferredLocale }, create: { userId: updated.id, language: rest.preferredLocale } });

@@ -31,17 +31,25 @@ export default function StoreScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const searchParams = useLocalSearchParams();
+  
   const queryClient = useQueryClient();
   const authStatus = useAuthStore((state) => state.status);
   const [cartError, setCartError] = useState<unknown>();
+  const params = useLocalSearchParams<{
+    page?: string;
+    categoryId?: string;
+    search?: string;
+  }>();
 
+  const pageParam = Array.isArray(params.page) ? params.page[0] : params.page;
+  const categoryParam = Array.isArray(params.categoryId) ? params.categoryId[0] : params.categoryId;
+  const searchParam = Array.isArray(params.search) ? params.search[0] : params.search;
+
+  const page = Math.max(1, Number(pageParam) || 1);
+  const categoryId = categoryParam || undefined;
+  const search = searchParam || '';
   // URL params persist pagination, category and search so refreshing or sharing
   // the link keeps the same view.
-  const urlPage = Number((searchParams as any)?.get('page'));
-  const page = Number.isFinite(urlPage) && urlPage >= 1 ? urlPage : 1;
-  const categoryId = ((searchParams as any)?.get('categoryId') || undefined);
-  const search = (searchParams as any)?.get('search') || '';
 
   const setPage = useCallback(
     (next: number) => {

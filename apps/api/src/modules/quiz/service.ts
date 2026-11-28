@@ -7,7 +7,15 @@ import { evaluateAchievements } from '../achievements/service.js';
 import { updateMissions } from '../missions/service.js';
 import { applyPointChange } from '../rewards/points.js';
 import { LEVEL_LADDER, MAX_LEVELS, QUESTIONS_PER_LEVEL, TOTAL_MAX_POINTS, TOTAL_QUESTIONS, levelMaxPoints, pointsForLevel } from './sual-cavab.js';
-
+import { appendFile } from 'node:fs/promises';
+async function saveQuizPerf(message: string) {
+  const line = `${new Date().toISOString()} ${message}\n`;
+  await appendFile(
+    new URL('../../../quiz-perf.log', import.meta.url),
+    line,
+    'utf8',
+  );
+}
 function shuffle<T>(items: T[]) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -82,17 +90,31 @@ async function drawLevelQuestions(
     where: { position, isActive: true },
     select: { id: true, defaultTimeLimit: true, name: true },
   });
-  if (!level) throw ApiError.badRequest(`Sual səviyyəsi ${position} tapılmadı və ya aktiv deyil`);
 
-  const pool = await tx.question.findMany({
-    where: {
-      status: 'ACTIVE',
-      isApproved: true,
-      levelId: level.id,
-      ...(excludeIds.length ? { id: { notIn: excludeIds } } : {}),
-    },
-    select: { id: true, timeLimitSeconds: true },
-  });
+  if (!level) {
+    throw ApiError.badRequest(
+      `Sual səviyyəsi ${position} tapılmadı və ya aktiv deyil`,
+    );
+  }
+
+  const excludeClause = excludeIds.length
+    ? Prisma.sql`AND "id" NOT IN (${Prisma.join(excludeIds)})`
+    : Prisma.empty;
+
+  const pool = await tx.$queryRaw<
+    Array<{ id: string; timeLimitSeconds: number }>
+  >(Prisma.sql`
+    SELECT "id", "timeLimitSeconds"
+    FROM "Question"
+    WHERE
+      "levelId" = ${level.id}
+      AND "status" = 'ACTIVE'
+      AND "isApproved" = true
+      ${excludeClause}
+    ORDER BY RANDOM()
+    LIMIT ${Math.max(0, Math.floor(count))}
+  `);
+
   if (!pool.length) {
     throw ApiError.badRequest(
       excludeIds.length
@@ -101,14 +123,15 @@ async function drawLevelQuestions(
     );
   }
 
-  return shuffle(pool).slice(0, Math.min(count, pool.length)).map((question) => ({
+  return pool.map((question) => ({
     questionId: question.id,
-    // The value of a correct answer is the level number, not whatever the
-    // question row happens to carry.
     pointValue: pointsForLevel(position),
-    timeLimitSeconds: question.timeLimitSeconds || level.defaultTimeLimit || 30,
+    timeLimitSeconds:
+      question.timeLimitSeconds || level.defaultTimeLimit || 30,
   }));
 }
+
+
 
 /** Question ids already used by a previous run, so a restart can avoid them. */
 async function usedQuestionIds(userId: string, sessionId: string | undefined) {
@@ -204,33 +227,75 @@ export async function startGame(userId: string, input: { categoryId?: string; le
  * moment level N is cleared with 10/10, which keeps a session small and lets a
  * restart pick genuinely different questions.
  */
-async function startSualCavab(userId: string, game: Awaited<ReturnType<typeof getActiveGame>>, excludeIds: string[] = []) {
-  const picked = await drawLevelQuestions(prisma, 1, QUESTIONS_PER_LEVEL, excludeIds);
+async function startSualCavab(
+  userId: string,
+  game: Awaited<ReturnType<typeof getActiveGame>>,
+  excludeIds: string[] = [],
+) {
+  const totalStarted = performance.now();
 
+  const drawStarted = performance.now();
+  const picked = await drawLevelQuestions(
+    prisma,
+    1,
+    QUESTIONS_PER_LEVEL,
+    excludeIds,
+  );
+  await saveQuizPerf(
+  `[QUIZ PERF] drawLevelQuestions: ${(performance.now() - drawStarted).toFixed(0)} ms`,
+  );
+
+  const transactionStarted = performance.now();
   const session = await prisma.$transaction(async (tx) => {
-    const existingAttempts = await tx.quizSession.count({ where: { gameId: game.id, userId } });
+    const existingAttempts = await tx.quizSession.count({
+      where: { gameId: game.id, userId },
+    });
+
     const created = await tx.quizSession.create({
       data: {
         gameId: game.id,
         userId,
         attempt: existingAttempts + 1,
         status: 'IN_PROGRESS',
-        // The ladder is always the full 15 levels; `currentLevel` tracks how far
-        // the run has actually got.
         questionCount: TOTAL_QUESTIONS,
         currentLevel: 1,
         livesRemaining: game.startingLives,
         startedAt: new Date(),
         expiresAt: new Date(Date.now() + 6 * 60 * 60_000),
-        questions: { create: picked.map((question, index) => ({ ...question, order: index })) },
+        questions: {
+          create: picked.map((question, index) => ({
+            ...question,
+            order: index,
+          })),
+        },
       },
     });
+
     await updateMissions(tx, userId, 'QUIZ_PLAYED', 1);
     return created;
   });
 
+  console.log(
+    `[QUIZ PERF] transaction + missions: ${(performance.now() - transactionStarted).toFixed(0)} ms`,
+  );
+
+  const lifelinesStarted = performance.now();
   await grantLifelines(session.id, game);
-  return getGameState(userId, session.id);
+  console.log(
+    `[QUIZ PERF] grantLifelines: ${(performance.now() - lifelinesStarted).toFixed(0)} ms`,
+  );
+
+  const stateStarted = performance.now();
+  const result = await getGameState(userId, session.id);
+  console.log(
+    `[QUIZ PERF] getGameState: ${(performance.now() - stateStarted).toFixed(0)} ms`,
+  );
+
+  console.log(
+    `[QUIZ PERF] TOTAL: ${(performance.now() - totalStarted).toFixed(0)} ms`,
+  );
+
+  return result;
 }
 
 /**
@@ -261,9 +326,6 @@ export async function getGameState(userId: string, sessionId: string) {
   // relation to the session and must be counted with its own query. The value
   // used to be hard-coded to `undefined`, which made the finished screen show
   // the *last answer's* points as the final score.
-  const answered = await prisma.quizSessionAnswer.aggregate({ where: { sessionQuestion: { sessionId } }, _count: { _all: true }, _sum: { pointsAwarded: true } });
-  const correctAnswers = await prisma.quizSessionAnswer.count({ where: { sessionQuestion: { sessionId }, isCorrect: true } });
-  // A per-question lifeline only shows on the question it belongs to, so 50/50
   // and friends never appear on the question after the one they were used on.
   const availableLifelines = session.lifelines
     .filter((item) => item.status === 'AVAILABLE' && (!item.questionId || item.questionId === currentSessionQuestionId))
@@ -271,13 +333,33 @@ export async function getGameState(userId: string, sessionId: string) {
   const spentLifelines = session.lifelines
     .filter((item) => item.status === 'USED')
     .map((item) => item.type);
+  const [answered, correctAnswers, levelQuestions] = await Promise.all([
+  prisma.quizSessionAnswer.aggregate({
+    where: { sessionQuestion: { sessionId } },
+    _count: { _all: true },
+    _sum: { pointsAwarded: true },
+  }),
 
-  // How far through the *current* level the run is. A level is only cleared on
-  // 10/10, so this is what the progress bar shows.
-  const levelQuestions = await prisma.sessionQuestion.findMany({
-    where: { sessionId, pointValue: pointsForLevel(session.currentLevel) },
-    select: { answeredAt: true, skippedAt: true, answer: { select: { isCorrect: true } } },
-  });
+  prisma.quizSessionAnswer.count({
+    where: {
+      sessionQuestion: { sessionId },
+      isCorrect: true,
+    },
+  }),
+
+  prisma.sessionQuestion.findMany({
+    where: {
+      sessionId,
+      pointValue: pointsForLevel(session.currentLevel),
+    },
+    select: {
+      answeredAt: true,
+      skippedAt: true,
+      answer: { select: { isCorrect: true } },
+    },
+  }),
+]);
+
   const levelCorrect = levelQuestions.filter((item) => item.answer?.isCorrect).length;
   const levelAnswered = levelQuestions.filter((item) => item.answeredAt || item.skippedAt).length;
 
@@ -378,7 +460,6 @@ export async function answerQuestion(userId: string, sessionId: string, question
     // balance — only points from completed runs (intentional finish or full
     // ladder clear) are kept.
     const gameOver = !isCorrect && !protectedBySecondChance;
-    const correctAnswersTotal = await tx.quizSessionAnswer.count({ where: { sessionQuestion: { sessionId }, isCorrect: true } });
     const sessionScore = gameOver ? 0 : session.score + points;
 
     if (gameOver && session.score > 0) {
@@ -394,10 +475,12 @@ export async function answerQuestion(userId: string, sessionId: string, question
       });
     }
 
-    // Level cleared? Count the correct answers inside the current level only.
-    const levelCorrect = await tx.quizSessionAnswer.count({
-      where: { isCorrect: true, sessionQuestion: { sessionId, pointValue: pointsForLevel(session.currentLevel) } },
-    });
+  const levelCorrect =
+    session.questions.filter(
+      (item) =>
+        item.pointValue === pointsForLevel(session.currentLevel) &&
+        item.answer?.isCorrect,
+    ).length + (isCorrect ? 1 : 0);
     const clearedLevel = !gameOver && levelCorrect >= QUESTIONS_PER_LEVEL;
     const isFinalLevel = session.currentLevel >= MAX_LEVELS;
     const nextLevel = clearedLevel && !isFinalLevel ? session.currentLevel + 1 : session.currentLevel;
