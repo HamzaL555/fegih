@@ -27,7 +27,20 @@ export async function evaluateAchievements(tx: Prisma.TransactionClient, userId:
 
   for (const achievement of achievements) {
     if (unlockedIds.has(achievement.id)) continue;
-    const condition = achievement.condition as unknown as AchievementCondition;
+    const rawCondition = achievement.condition;
+    const condition =
+      rawCondition !== null &&
+      typeof rawCondition === 'object' &&
+      !Array.isArray(rawCondition)
+        ? (rawCondition as unknown as AchievementCondition)
+        : null;
+
+    if (
+      !condition ||
+      typeof condition.metric !== 'string' ||
+      !Number.isFinite(condition.target)
+    ) continue;
+
     const value = metric(user, condition.metric);
     if (value < 0 || value < condition.target) continue;
     const userAchievement = await tx.userAchievement.create({ data: { userId, achievementId: achievement.id, progress: value, progressTarget: condition.target, unlockedAt: new Date() } });

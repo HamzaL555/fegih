@@ -43,8 +43,21 @@ export async function updateMissions(tx: Prisma.TransactionClient, userId: strin
     if (mission.pointsReward > 0) {
       await applyPointChange(tx, { userId, amount: mission.pointsReward, type: 'MISSION', description: `Mission: ${mission.title}`, sourceType: 'MISSION', sourceId: mission.id, idempotencyKey: `mission:${claimed.id}` });
     }
-    const condition = (mission.condition ?? {}) as MissionCondition;
-    if (condition.lifelineType && (condition.lifelineQuantity ?? 0) > 0) {
+    const rawCondition = mission.condition;
+    const condition: MissionCondition =
+      rawCondition !== null &&
+      typeof rawCondition === 'object' &&
+      !Array.isArray(rawCondition)
+        ? (rawCondition as unknown as MissionCondition)
+        : {};
+
+    const validLifelineTypes = ['FIFTY_FIFTY', 'SECOND_CHANCE', 'HINT', 'SKIP', 'EXTRA_TIME'];
+    if (
+      condition.lifelineType &&
+      validLifelineTypes.includes(condition.lifelineType) &&
+      Number.isSafeInteger(condition.lifelineQuantity) &&
+      (condition.lifelineQuantity ?? 0) > 0
+    ) {
       await tx.userLifelineInventory.upsert({
         where: { userId_type: { userId, type: condition.lifelineType } },
         update: { quantity: { increment: condition.lifelineQuantity }, version: { increment: 1 } },
