@@ -49,7 +49,7 @@ export function errorHandler(error: unknown, request: Request, response: Respons
       message: apiError.message,
       details: apiError.details,
       requestId: request.requestId,
-      ...(env.NODE_ENV === 'development' && !(normalized instanceof ApiError) ? { debug: String(error) } : {}),
-    },
+      ...(env.NODE_ENV === 'development' && !(error instanceof ApiError) ? { debug: String(error) } : {}),
+      ...(env.NODE_ENV === 'production' && !(error instanceof ApiError) ? { diagnostic: error instanceof Error ? error.name : typeof error } : {}),  },
   });
 }
