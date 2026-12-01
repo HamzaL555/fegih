@@ -227,7 +227,9 @@ async function startSualCavab(
   excludeIds: string[] = [],
 ) {
   const totalStarted = performance.now();
+  let stage = 'DRAW_QUESTIONS';
 
+  try {
   const drawStarted = performance.now();
   const picked = await drawLevelQuestions(
     prisma,
@@ -239,6 +241,7 @@ async function startSualCavab(
   `[QUIZ PERF] drawLevelQuestions: ${(performance.now() - drawStarted).toFixed(0)} ms`,
   );
 
+  stage = 'CREATE_SESSION';
   const transactionStarted = performance.now();
   const session = await prisma.$transaction(async (tx) => {
     const existingAttempts = await tx.quizSession.count({
@@ -273,12 +276,14 @@ async function startSualCavab(
     `[QUIZ PERF] transaction + missions: ${(performance.now() - transactionStarted).toFixed(0)} ms`,
   );
 
+  stage = 'GRANT_LIFELINES';
   const lifelinesStarted = performance.now();
   await grantLifelines(session.id, game);
   console.log(
     `[QUIZ PERF] grantLifelines: ${(performance.now() - lifelinesStarted).toFixed(0)} ms`,
   );
 
+  stage = 'LOAD_GAME_STATE';
   const stateStarted = performance.now();
   const result = await getGameState(userId, session.id);
   console.log(
@@ -290,6 +295,10 @@ async function startSualCavab(
   );
 
   return result;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(500, `QUIZ_START_${stage}`, 'Quiz start failed');
+  }
 }
 
 /**
