@@ -138,16 +138,22 @@ async function usedQuestionIds(userId: string, sessionId: string | undefined) {
 }
 
 export async function startGame(userId: string, input: { categoryId?: string; levelId?: string; level?: number; questionCount?: number; excludeSessionId?: string }) {
+  let stage = 'LOAD_SETTINGS';
+  try {
   const setting = await getSystemSetting<boolean | { enabled?: boolean }>('quizEnabled');
   const enabled = typeof setting === 'boolean' ? setting : setting?.enabled;
   if (enabled === false) throw new ApiError(503, 'QUIZ_DISABLED', 'Quiz is temporarily disabled');
+  stage = 'LOAD_ACTIVE_GAME';
   const game = await getActiveGame();
+  stage = 'LOAD_LEVEL';
   const level = input.levelId ? await prisma.questionLevel.findFirst({ where: { id: input.levelId, isActive: true } }) : input.level ? await prisma.questionLevel.findFirst({ where: { position: input.level, isActive: true } }) : null;
   if ((input.levelId || input.level) && !level) throw ApiError.badRequest('Question level is invalid or inactive');
+  stage = 'LOAD_CATEGORY';
   if (input.categoryId && !await prisma.questionCategory.findFirst({ where: { id: input.categoryId, isActive: true }, select: { id: true } })) throw ApiError.badRequest('Question category is invalid or inactive');
 
   // Per-game category/level weights decide which questions are drawn when the
   // client does not pick a level or category explicitly.
+  stage = 'LOAD_SCOPES';
   const scopes = !level && !input.categoryId
     ? await prisma.quizGame.findFirst({ where: { id: game.id }, select: { categoryLinks: { select: { categoryId: true, weight: true } }, levelLinks: { select: { levelId: true, weight: true } } } })
     : null;
@@ -157,9 +163,11 @@ export async function startGame(userId: string, input: { categoryId?: string; le
   // "Sual-Cavab" is the game the app plays. A caller that explicitly asks for a
   // level, a category or a question count still gets the custom quiz below.
   if (!level && !input.categoryId && input.questionCount === undefined) {
-    return startSualCavab(userId, game, await usedQuestionIds(userId, input.excludeSessionId));
+    stage = 'LOAD_USED_QUESTIONS';
+    return await startSualCavab(userId, game, await usedQuestionIds(userId, input.excludeSessionId));
   }
 
+  stage = 'LOAD_CANDIDATES';
   const candidates = await prisma.question.findMany({
     where: {
       status: 'ACTIVE',
@@ -190,6 +198,7 @@ export async function startGame(userId: string, input: { categoryId?: string; le
     if (!selected.some((item) => item.id === next.id)) selected.push(next);
   }
 
+  stage = 'CREATE_SESSION';
   const session = await prisma.$transaction(async (tx) => {
     const existingAttempts = await tx.quizSession.count({ where: { gameId: game.id, userId } });
     const created = await tx.quizSession.create({ data: { gameId: game.id, userId, attempt: existingAttempts + 1, status: 'IN_PROGRESS', questionCount: selected.length, livesRemaining: game.startingLives, startedAt: new Date(), expiresAt: new Date(Date.now() + 60 * 60_000), questions: { create: selected.map((question, index) => ({ questionId: question.id, order: index, pointValue: question.points || level?.defaultPoints || 100, timeLimitSeconds: level?.defaultTimeLimit ?? game.timePerQuestion })) } } });
@@ -203,7 +212,9 @@ export async function startGame(userId: string, input: { categoryId?: string; le
   // `QuizSessionLifeline.questionId` points at `SessionQuestion`, whose ids are
   // only known after the nested create above, hence this second step.
   const perQuestion = game.gameLifelines.filter((item) => item.scope === 'QUESTION');
+  stage = 'LOAD_SESSION_QUESTIONS';
   const sessionQuestions = await prisma.sessionQuestion.findMany({ where: { sessionId: session.id }, select: { id: true }, orderBy: { order: 'asc' } });
+  stage = 'GRANT_LIFELINES';
   await prisma.quizSessionLifeline.createMany({
     data: [
       ...game.gameLifelines.filter((item) => item.scope !== 'QUESTION').map((item) => ({ sessionId: session.id, type: item.type, cost: item.cost })),
@@ -211,7 +222,13 @@ export async function startGame(userId: string, input: { categoryId?: string; le
     ],
     skipDuplicates: true,
   });
-  return getGameState(userId, session.id);
+  stage = 'LOAD_GAME_STATE';
+  return await getGameState(userId, session.id);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error(`[QUIZ START] failed at ${stage}`, error);
+    throw new ApiError(500, `QUIZ_START_${stage}`, 'Quiz start failed');
+  }
 }
 
 /**
