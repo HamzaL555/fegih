@@ -22,9 +22,13 @@ app.disable('x-powered-by');
 app.use(requestContext);
 app.use('/api/v1', async (request, _response, next) => {
   if (request.path === '/health' || request.path.startsWith('/auth/') || request.path.startsWith('/admin/') || request.path === '/payments/webhook/stripe' || request.path.startsWith('/jobs/')) return next();
-  const value = await getSystemSetting('maintenanceMode');
-  if (value === true || (typeof value === 'object' && value !== null && 'enabled' in value && value.enabled === true)) return next(ApiError.forbidden('Tətbiq müvəqqəti texniki baxışdadır'));
-  next();
+  try {
+    const value = await getSystemSetting('maintenanceMode');
+    if (value === true || (typeof value === 'object' && value !== null && 'enabled' in value && value.enabled === true)) return next(ApiError.forbidden('Tətbiq müvəqqəti texniki baxışdadır'));
+    next();
+  } catch {
+    next(new ApiError(500, 'MAINTENANCE_CHECK_FAILED', 'Maintenance mode check failed'));
+  }
 });
 app.use(pinoHttp({
   redact: ['req.headers.authorization', 'req.body.password', 'req.body.refreshToken', 'res.headers["set-cookie"]'],
