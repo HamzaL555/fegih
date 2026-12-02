@@ -16,12 +16,66 @@ const auth = [requireAuth, requireAdmin('SUPER_ADMIN', 'ADMIN', 'EDITOR')] as co
 
 export const adminAchievementsRouter = Router();
 adminAchievementsRouter.use(...auth);
-const achievementSchema = z.object({ code: z.string().trim().min(1).max(80), name: z.string().trim().min(1).max(160), description: z.string().max(5000).nullable().optional(), type: z.enum(['QUIZ', 'LEARNING', 'SOCIAL', 'STORE', 'STREAK', 'COLLECTION']).default('QUIZ'), condition: z.record(z.string(), z.unknown()).default({ metric: 'TOTAL_GAMES', target: 1 }), pointsReward: z.number().int().min(0).max(1_000_000).default(0), isActive: z.boolean().default(true) });
-adminAchievementsRouter.get('/', async (request, response) => { const { page, limit, skip } = getPagination(request); const [data, total] = await prisma.$transaction([prisma.achievement.findMany({ orderBy: { createdAt: 'desc' }, skip, take: limit }), prisma.achievement.count()]); response.json({ data: data.map((item) => ({ ...item, title: item.name, icon: item.iconUrl, points: item.pointsReward })), meta: paginationMeta(page, limit, total) }); });
-adminAchievementsRouter.post('/', writeLimiter, async (request, response) => { const input = parse(achievementSchema, request.body); const data = { ...input, condition: input.condition as Prisma.InputJsonValue } as Prisma.AchievementUncheckedCreateInput; response.status(201).json({ data: await prisma.achievement.create({ data }) }); });
-adminAchievementsRouter.patch('/:id', writeLimiter, async (request, response) => { const input = parse(achievementSchema.partial(), request.body); const data = { ...input, ...(input.condition !== undefined ? { condition: input.condition as Prisma.InputJsonValue } : {}) } as Prisma.AchievementUncheckedUpdateInput; response.json({ data: await prisma.achievement.update({ where: { id: z.string().cuid().parse(request.params.id) }, data }) }); });
-adminAchievementsRouter.delete('/:id', writeLimiter, async (request, response) => { await prisma.achievement.update({ where: { id: z.string().cuid().parse(request.params.id) }, data: { isActive: false } }); response.status(204).send(); });
+const achievementSchema = z.object({
+  code: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(1).max(160),
+  description: z.string().max(5000).nullable().optional(),
+  type: z.enum(['QUIZ', 'LEARNING', 'SOCIAL', 'STORE', 'STREAK', 'COLLECTION']).default('QUIZ'),
+  iconUrl: z.string().trim().max(2048).nullable().optional(),
+  condition: z.record(z.string(), z.unknown()).default({ metric: 'TOTAL_GAMES', target: 1 }),
+  pointsReward: z.number().int().min(0).max(1_000_000).default(0),
+  isActive: z.boolean().default(true),
+});
 
+adminAchievementsRouter.get('/', async (request, response) => {
+  const { page, limit, skip } = getPagination(request);
+  const [data, total] = await prisma.$transaction([
+    prisma.achievement.findMany({ orderBy: { createdAt: 'desc' }, skip, take: limit }),
+    prisma.achievement.count(),
+  ]);
+  response.json({
+    data: data.map((item) => ({
+      ...item,
+      title: item.name,
+      icon: item.iconUrl,
+      points: item.pointsReward,
+    })),
+    meta: paginationMeta(page, limit, total),
+  });
+});
+
+adminAchievementsRouter.post('/', writeLimiter, async (request, response) => {
+  const input = parse(achievementSchema, request.body);
+  const data = {
+    ...input,
+    condition: input.condition as Prisma.InputJsonValue,
+  } as Prisma.AchievementUncheckedCreateInput;
+  response.status(201).json({ data: await prisma.achievement.create({ data }) });
+});
+
+adminAchievementsRouter.patch('/:id', writeLimiter, async (request, response) => {
+  const input = parse(achievementSchema.partial(), request.body);
+  const data = {
+    ...input,
+    ...(input.condition !== undefined
+      ? { condition: input.condition as Prisma.InputJsonValue }
+      : {}),
+  } as Prisma.AchievementUncheckedUpdateInput;
+  response.json({
+    data: await prisma.achievement.update({
+      where: { id: z.string().cuid().parse(request.params.id) },
+      data,
+    }),
+  });
+});
+
+adminAchievementsRouter.delete('/:id', writeLimiter, async (request, response) => {
+  await prisma.achievement.update({
+    where: { id: z.string().cuid().parse(request.params.id) },
+    data: { isActive: false },
+  });
+  response.status(204).send();
+});
 export const adminMissionsRouter = Router();
 adminMissionsRouter.use(...auth);
 const missionSchema = z.object({ code: z.string().trim().min(1).max(80), title: z.string().trim().min(1).max(160), description: z.string().max(5000).nullable().optional(), type: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'LIFETIME']).default('DAILY'), metric: z.string().trim().min(1).max(80), targetCount: z.number().int().min(1).max(1_000_000), pointsReward: z.number().int().min(0).max(1_000_000).default(0), condition: z.record(z.string(), z.unknown()).nullable().optional(), startsAt: z.coerce.date().optional(), endsAt: z.coerce.date().optional(), isActive: z.boolean().default(true) });
