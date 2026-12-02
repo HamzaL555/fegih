@@ -47,7 +47,7 @@
     "zod": "^4.1.5"
   },
   "engines": {
-    "node": ">=22.13.0"
+    "node": "22.x"
   },
   "prisma": {
     "seed": "node --import tsx prisma/seed/index.ts"
