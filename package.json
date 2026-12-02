@@ -29,8 +29,7 @@
     "deploy:vercel": "node scripts/deploy-vercel.mjs",
     "clean:test-data": "node --import tsx scripts/clean-test-data.ts",
     "clean:test-data:apply": "node --import tsx scripts/clean-test-data.ts --apply",
-    "build:api": "prisma generate && npm run build --workspace @fegih/api",
-    "postinstall": "node scripts/prisma-postinstall.mjs"
+    "build:api": "prisma generate && npm run build --workspace @fegih/api"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
