@@ -112,11 +112,18 @@ export interface Order extends Entity {
 }
 
 export interface Achievement extends Entity {
+  code?: string | null;
   name?: string | null;
   title?: string | null;
   description?: Nullable<string>;
   icon?: Nullable<string>;
-  condition?: Nullable<string>;
+  type?: "QUIZ" | "LEARNING" | "SOCIAL" | "STORE" | "STREAK" | "COLLECTION" | null;
+  condition?: {
+    metric: string;
+    target: number;
+    lifelineType?: "FIFTY_FIFTY" | "SECOND_CHANCE" | "HINT" | "SKIP" | "EXTRA_TIME";
+    lifelineQuantity?: number;
+  } | null;
   points?: number | null;
   isActive?: boolean;
   createdAt?: string | null;
