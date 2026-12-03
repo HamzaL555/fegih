@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 
 import { AppScreen } from '@/components/AppScreen';
@@ -176,8 +176,8 @@ export default function QiblaScreen() {
      * finishes and the needle looks frozen. Retargeting a running transition
      * is seamless: it continues from wherever it had got to.
      */
-    dialTurns.value = withTiming(dialUnwrapped.current, { duration: 180, easing: Easing.out(Easing.quad) });
-    needleTurns.value = withTiming(needleUnwrapped.current, { duration: 180, easing: Easing.out(Easing.quad) });
+    dialTurns.value = withSpring(dialUnwrapped.current, { damping: 24, stiffness: 300, mass: 0.6, overshootClamping: true });
+    needleTurns.value = withSpring(needleUnwrapped.current, { damping: 24, stiffness: 300, mass: 0.6, overshootClamping: true });
   }, [heading, qibla, calibration, dialTurns, needleTurns]);
 
   const dialProps = useAnimatedProps(() => ({ rotation: dialTurns.value }));
