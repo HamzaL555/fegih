@@ -20,19 +20,40 @@ export const leaderboardRouter = Router();
 leaderboardRouter.get('/', async (request, response) => {
   const { period } = parse(querySchema, request.query);
   const { page, limit, skip } = getPagination(request);
-  const baseUser = { deletedAt: null, status: 'ACTIVE' as const, username: { not: { startsWith: 'smoke', mode: 'insensitive' as const } } };
-
   if (period === 'allTime') {
-    const [users, total] = await prisma.$transaction([
-      prisma.user.findMany({ where: { ...baseUser, points: { gt: 0 } }, orderBy: [{ points: 'desc' }, { createdAt: 'asc' }], skip, take: limit, select: { id: true, username: true, displayName: true, avatarUrl: true, points: true, level: true } }),
-      prisma.user.count({ where: { ...baseUser, points: { gt: 0 } } }),
+    const [users, totals] = await prisma.$transaction([
+      prisma.$queryRaw<Array<{ id: string; username: string; displayName: string; avatarUrl: string | null; points: number; level: number }>>(Prisma.sql`
+        SELECT id, username, "displayName", "avatarUrl", points, level
+        FROM "User"
+        WHERE "deletedAt" IS NULL
+          AND status = 'ACTIVE'
+          AND points > 0
+          AND username NOT ILIKE 'smoke%'
+        ORDER BY points DESC, "createdAt" ASC
+        LIMIT ${limit} OFFSET ${skip}
+      `),
+      prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
+        SELECT COUNT(*) AS count
+        FROM "User"
+        WHERE "deletedAt" IS NULL
+          AND status = 'ACTIVE'
+          AND points > 0
+          AND username NOT ILIKE 'smoke%'
+      `),
     ]);
+    const total = Number(totals[0]?.count ?? 0);
     response.json({ data: users.map((user, index) => ({ ...user, profileImage: user.avatarUrl, rank: skip + index + 1 })), meta: paginationMeta(page, limit, total) });
     return;
   }
 
   const from = periodStart(period);
-  const eligibleUsers = await prisma.user.findMany({ where: baseUser, select: { id: true } });
+  const eligibleUsers = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id
+    FROM "User"
+    WHERE "deletedAt" IS NULL
+      AND status = 'ACTIVE'
+      AND username NOT ILIKE 'smoke%'
+  `);
   const grouped = await prisma.pointLedgerEntry.groupBy({ by: ['userId'], where: { amount: { gt: 0 }, createdAt: { gte: from }, userId: { in: eligibleUsers.map((user) => user.id) } }, _sum: { amount: true }, orderBy: { _sum: { amount: 'desc' } }, skip, take: limit });
   const counts = await prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
     SELECT COUNT(DISTINCT p."userId") AS count
@@ -44,7 +65,7 @@ leaderboardRouter.get('/', async (request, response) => {
       AND u.status = 'ACTIVE'
       AND u."username" NOT ILIKE 'smoke%'
   `);
-  const users = await prisma.user.findMany({ where: { ...baseUser, id: { in: grouped.map((row) => row.userId) } }, select: { id: true, username: true, displayName: true, avatarUrl: true, level: true } });
+  const users = await prisma.user.findMany({ where: { id: { in: grouped.map((row) => row.userId) } }, select: { id: true, username: true, displayName: true, avatarUrl: true, level: true } });
   const byId = new Map(users.map((user) => [user.id, user]));
   const data = grouped.flatMap((row, index) => {
     const user = byId.get(row.userId);
