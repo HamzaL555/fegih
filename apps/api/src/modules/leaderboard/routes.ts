@@ -20,7 +20,7 @@ export const leaderboardRouter = Router();
 leaderboardRouter.get('/', async (request, response) => {
   const { period } = parse(querySchema, request.query);
   const { page, limit, skip } = getPagination(request);
-  const baseUser = { deletedAt: null, status: 'ACTIVE' as const };
+  const baseUser = { deletedAt: null, status: 'ACTIVE' as const, username: { not: { startsWith: 'smoke', mode: 'insensitive' as const } } };
 
   if (period === 'allTime') {
     const [users, total] = await prisma.$transaction([
@@ -32,10 +32,17 @@ leaderboardRouter.get('/', async (request, response) => {
   }
 
   const from = periodStart(period);
-  const grouped = await prisma.pointLedgerEntry.groupBy({ by: ['userId'], where: { amount: { gt: 0 }, createdAt: { gte: from } }, _sum: { amount: true }, orderBy: { _sum: { amount: 'desc' } }, skip, take: limit });
+  const eligibleUsers = await prisma.user.findMany({ where: baseUser, select: { id: true } });
+  const grouped = await prisma.pointLedgerEntry.groupBy({ by: ['userId'], where: { amount: { gt: 0 }, createdAt: { gte: from }, userId: { in: eligibleUsers.map((user) => user.id) } }, _sum: { amount: true }, orderBy: { _sum: { amount: 'desc' } }, skip, take: limit });
   const counts = await prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
-    SELECT COUNT(DISTINCT "userId") AS count FROM "PointLedgerEntry"
-    WHERE "amount" > 0 AND "createdAt" >= ${from}
+    SELECT COUNT(DISTINCT p."userId") AS count
+    FROM "PointLedgerEntry" p
+    INNER JOIN "User" u ON u.id = p."userId"
+    WHERE p."amount" > 0
+      AND p."createdAt" >= ${from}
+      AND u."deletedAt" IS NULL
+      AND u.status = 'ACTIVE'
+      AND u."username" NOT ILIKE 'smoke%'
   `);
   const users = await prisma.user.findMany({ where: { ...baseUser, id: { in: grouped.map((row) => row.userId) } }, select: { id: true, username: true, displayName: true, avatarUrl: true, level: true } });
   const byId = new Map(users.map((user) => [user.id, user]));
