@@ -61,11 +61,12 @@ export interface HolidayMarker {
 
 /** Named occasions keyed by `hijriMonth:hijriDay`. */
 const NAMED_DAYS: Record<string, Omit<HolidayMarker, 'title' | 'key'>> = {
-  '9:1': { names: { az: 'Ramazan bayramı', tr: 'Ramazan bayramı', en: 'Ramadan begins', ar: 'بداية رمضان' } },
+  
+  '9:1': { names: { az: 'Ramazanın başlanğıcı', tr: 'Ramazan başlangıcı', en: 'Start of Ramadan', ar: 'بداية رمضان' } },
   '9:27': { names: { az: 'Ləylətü’l-Qadr (ehtimallı)', tr: 'Kadir Gecesi', en: 'Laylat al-Qadr (likely)', ar: 'ليلة القدر' } },
-  '10:1': { names: { az: 'Novruz bayramı', tr: 'Ramazan Bayramı', en: 'Eid al-Fitr', ar: 'عيد الفطر' } },
-  '10:2': { names: { az: 'Novruz bayramı (2-ci gün)', tr: 'Ramazan Bayramı (2. gün)', en: 'Eid al-Fitr (2nd day)', ar: 'عيد الفطر (اليوم الثاني)' } },
-  '10:3': { names: { az: 'Novruz bayramı (3-cü gün)', tr: 'Ramazan Bayramı (3. gün)', en: 'Eid al-Fitr (3rd day)', ar: 'عيد الفطر (اليوم الثالث)' } },
+  '10:1': { names: { az: 'Ramazan bayramı', tr: 'Ramazan Bayramı', en: 'Eid al-Fitr', ar: 'عيد الفطر' } },
+  '10:2': { names: { az: 'Ramazan bayramı (2-ci gün)', tr: 'Ramazan Bayramı (2. gün)', en: 'Eid al-Fitr (2nd day)', ar: 'عيد الفطر (اليوم الثاني)' } },
+  '10:3': { names: { az: 'Ramazan bayramı (3-cü gün)', tr: 'Ramazan Bayramı (3. gün)', en: 'Eid al-Fitr (3rd day)', ar: 'عيد الفطر (اليوم الثالث)' } },
   '12:9': { names: { az: 'Arefə gecəsi', tr: 'Arefe Gecesi', en: 'Arafah night', ar: 'ليلة عرفة' } },
   '12:10': { names: { az: 'Qurban bayramı', tr: 'Kurban Bayramı', en: 'Eid al-Adha', ar: 'عيد الأضحى' } },
   '12:11': { names: { az: 'Qurban bayramı (2-ci gün)', tr: 'Kurban Bayramı (2. gün)', en: 'Eid al-Adha (2nd day)', ar: 'عيد الأضحى (اليوم الثاني)' } },

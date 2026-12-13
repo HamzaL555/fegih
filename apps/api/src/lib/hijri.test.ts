@@ -27,17 +27,21 @@ describe('named Islamic days', () => {
   // Anchored to the Umm al-Qura calendar so a drifting platform table fails loudly.
   // Dates below are the officially announced Umm al-Qura dates, so a drifting
   // platform table or a wrong anchor fails loudly instead of silently.
+  
   const expectations: Array<[string, string, string]> = [
     ['2026-01-16', 'İsra və Mi‘rac', 'Isra and Mi’raj'],
-    ['2026-02-18', 'Ramazan bayramı', 'Ramadan begins'],
-    ['2026-03-20', 'Novruz bayramı', 'Eid al-Fitr'],
+    ['2026-02-18', 'Ramazanın başlanğıcı', 'Start of Ramadan'],
+    ['2026-03-20', 'Ramazan bayramı', 'Eid al-Fitr'],
+    ['2026-03-21', 'Ramazan bayramı (2-ci gün)', 'Eid al-Fitr (2nd day)'],
+    ['2026-03-22', 'Ramazan bayramı (3-cü gün)', 'Eid al-Fitr (3rd day)'],
     ['2026-05-27', 'Qurban bayramı', 'Eid al-Adha'],
     ['2026-06-25', 'Aşura günü', 'Ashura'],
-    ['2027-02-08', 'Ramazan bayramı', 'Ramadan begins'],
-    ['2027-03-09', 'Novruz bayramı', 'Eid al-Fitr'],
+    ['2027-02-08', 'Ramazanın başlanğıcı', 'Start of Ramadan'],
+    ['2027-03-09', 'Ramazan bayramı', 'Eid al-Fitr'],
+    ['2027-03-10', 'Ramazan bayramı (2-ci gün)', 'Eid al-Fitr (2nd day)'],
+    ['2027-03-11', 'Ramazan bayramı (3-cü gün)', 'Eid al-Fitr (3rd day)'],
     ['2027-05-16', 'Qurban bayramı', 'Eid al-Adha'],
-  ];
-
+];
   for (const [iso, expectedAz, expectedEn] of expectations) {
     it(`maps ${iso} to ${expectedEn}`, () => {
       const markers = holidaysForGregorianYear(Number(iso.slice(0, 4)))[iso] ?? [];

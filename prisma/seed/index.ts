@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient, Prisma } from '../generated/prisma/index.js';
 import { hash } from 'bcryptjs';
 import { parseQuestionImport } from '../question-import-parser';
 
@@ -125,8 +125,8 @@ async function seedStoreAndContent() {
   const quranCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: 'quran' } });
   const hadithCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: 'hadith' } });
   const fiqhCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: 'fiqh' } });
-  const terbieCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: 'terbie' } });
-  const usaqCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: 'usaqlar' } });
+  const terbieCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: slug('Tərbiyə') } });
+  const usaqCategory = await prisma.bookCategory.findUniqueOrThrow({ where: { slug: slug('Uşaqlar') } });
 
   // Real books with covers, prices and stock so the store looks alive.
   await prisma.book.upsert({ where: { sku: 'DEMO-QURAN-001' }, update: { title: 'Quran - Demo kitab', isActive: true, stock: 100, price: new Prisma.Decimal(25), compareAtPrice: new Prisma.Decimal(30), deletedAt: null }, create: { sku: 'DEMO-QURAN-001', slug: 'quran-demo-kitab', title: 'Quran - Demo kitab', author: 'Fegih', description: 'Admin paneldən idarə oluna bilən demo kitab.', price: new Prisma.Decimal(25), compareAtPrice: new Prisma.Decimal(30), stock: 100, currency: 'AZN', isActive: true, isFeatured: true, categoryLinks: { create: [{ categoryId: quranCategory.id }] } } });
