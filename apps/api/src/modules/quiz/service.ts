@@ -7,15 +7,6 @@ import { evaluateAchievements } from '../achievements/service.js';
 import { updateMissions } from '../missions/service.js';
 import { applyPointChange } from '../rewards/points.js';
 import { LEVEL_LADDER, MAX_LEVELS, QUESTIONS_PER_LEVEL, TOTAL_MAX_POINTS, TOTAL_QUESTIONS, levelMaxPoints, pointsForLevel } from './sual-cavab.js';
-import { appendFile } from 'node:fs/promises';
-async function saveQuizPerf(message: string) {
-  const line = `${new Date().toISOString()} ${message}\n`;
-  await appendFile(
-    new URL('../../../quiz-perf.log', import.meta.url),
-    line,
-    'utf8',
-  );
-}
 function shuffle<T>(items: T[]) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -241,8 +232,8 @@ async function startSualCavab(
     QUESTIONS_PER_LEVEL,
     excludeIds,
   );
-  await saveQuizPerf(
-  `[QUIZ PERF] drawLevelQuestions: ${(performance.now() - drawStarted).toFixed(0)} ms`,
+  console.log(
+    `[QUIZ PERF] drawLevelQuestions: ${(performance.now() - drawStarted).toFixed(0)} ms`,
   );
 
   const transactionStarted = performance.now();
