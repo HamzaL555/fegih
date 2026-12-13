@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/api-error.js';
 import { getPagination, paginationMeta } from '../../lib/pagination.js';
 import { parse } from '../../lib/zod.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { requireAdmin } from '../../middleware/require-permission.js';
 import { writeLimiter } from '../../middleware/rate-limit.js';
 import { appendMessage, countUnread, createThread, getThread, listThreads } from './service.js';
 
@@ -52,6 +53,7 @@ messagesRouter.post('/:threadId/reply', writeLimiter, async (request, response) 
  * in the admin router.
  */
 export const adminMessagesRouter = Router();
+adminMessagesRouter.use(requireAuth, requireAdmin('SUPER_ADMIN', 'ADMIN'));
 
 adminMessagesRouter.get('/', async (request, response) => {
   const query = parse(
