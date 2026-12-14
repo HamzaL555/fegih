@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from '
 import Svg, { Circle, Defs, G, Line, LinearGradient, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 
 import { AppScreen } from '@/components/AppScreen';
+import { PrayerCityPicker } from '@/components/PrayerCityPicker';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -230,6 +231,7 @@ export default function QiblaScreen() {
 
   return (
     <AppScreen title={t('qibla.title')} subtitle={t('qibla.subtitle')}>
+      <PrayerCityPicker />
       {isLoading || (!location && !locationError) ? (
         <Card><AppText>{t('prayer.locationLoading')}</AppText></Card>
       ) : null}

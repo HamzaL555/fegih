@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/AppScreen';
+import { PrayerCityPicker } from '@/components/PrayerCityPicker';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -75,6 +76,7 @@ export default function PrayerScreen() {
 
   return (
     <AppScreen title={t('prayer.title')} subtitle={t('prayer.subtitle')} refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
+      <PrayerCityPicker />
       {locationLoading ? <Card><AppText>{t('prayer.locationLoading')}</AppText></Card> : null}
       {locationError ? (
         <Card>
