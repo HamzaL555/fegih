@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 
@@ -62,6 +62,7 @@ export default function QiblaScreen() {
   const [compassState, setCompassState] = useState<CompassState>('waiting');
   const [sensorError, setSensorError] = useState<unknown>();
   const [retryToken, setRetryToken] = useState(0);
+  const [webCompassEnabled, setWebCompassEnabled] = useState(false);
   const [heading, setHeading] = useState<number>();
   const [accuracy, setAccuracy] = useState<number>();
   /**
@@ -114,8 +115,62 @@ export default function QiblaScreen() {
    * instead. That reported `isAvailable: true` but never produced a value
    * (`yaw` stayed 0) inside Expo Go, so the needle simply never moved.
    */
+  const enableWebCompass = useCallback(async () => {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined') {
+        const orientation = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+          requestPermission?: () => Promise<string>;
+        };
+        if (typeof orientation.requestPermission === 'function') {
+          const permission = await orientation.requestPermission();
+          if (permission !== 'granted') throw new Error('Compass permission denied');
+        }
+      }
+      setSensorError(undefined);
+      setWebCompassEnabled(true);
+    } catch (error) {
+      setSensorError(error);
+      setCompassState('unavailable');
+    }
+  }, []);
+
   useEffect(() => {
     if (!location || qibla === undefined) return;
+
+    if (Platform.OS === 'web') {
+      if (!webCompassEnabled) {
+        setCompassState('waiting');
+        return;
+      }
+      let mounted = true;
+      let receivedHeading = false;
+      const timeout = setTimeout(() => {
+        if (mounted && !receivedHeading) {
+          setSensorError(new Error('No device orientation readings received'));
+          setCompassState('unavailable');
+        }
+      }, 8000);
+      const onOrientation = (event: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+        if (!mounted) return;
+        const value = typeof event.webkitCompassHeading === 'number'
+          ? event.webkitCompassHeading
+          : event.alpha !== null ? 360 - event.alpha : undefined;
+        if (value === undefined || !Number.isFinite(value)) return;
+        receivedHeading = true;
+        clearTimeout(timeout);
+        applyHeading(((value % 360) + 360) % 360);
+        setCompassState('magnetic');
+      };
+      window.addEventListener('deviceorientation', onOrientation as EventListener);
+      window.addEventListener('deviceorientationabsolute', onOrientation as EventListener);
+
+      return () => {
+        mounted = false;
+        clearTimeout(timeout);
+        window.removeEventListener('deviceorientation', onOrientation as EventListener);
+        window.removeEventListener('deviceorientationabsolute', onOrientation as EventListener);
+      };
+    }
 
     let mounted = true;
     let stop: (() => void) | undefined;
@@ -159,7 +214,7 @@ export default function QiblaScreen() {
       stop?.();
       magnetometerCleanup?.();
     };
-  }, [location, qibla, retryToken, applyHeading]);
+  }, [location, qibla, retryToken, applyHeading, webCompassEnabled]);
 
   // Feed the sensor into the animated values. Kept out of the render path.
   useEffect(() => {
@@ -336,6 +391,9 @@ export default function QiblaScreen() {
           </AppText>
 
           {sensorError ? <ErrorBanner error={new Error(t('qibla.unavailable'))} /> : null}
+          {Platform.OS === 'web' && !webCompassEnabled ? (
+            <Button label={t('qibla.enableCompass')} onPress={() => void enableWebCompass()} variant="secondary" />
+          ) : null}
           {compassState === 'unavailable' ? (
             <Button label={t('qibla.retryCompass')} onPress={() => { setCompassState('waiting'); setRetryToken((token) => token + 1); }} variant="secondary" />
           ) : null}

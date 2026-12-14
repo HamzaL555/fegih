@@ -318,7 +318,18 @@
     "today": "اليوم",
     "previousDay": "اليوم السابق",
     "nextDay": "اليوم التالي",
-    "backToToday": "العودة لليوم"
+    "backToToday": "العودة لليوم",
+    "city": "المدينة",
+    "selectCity": "اختر مدينة",
+    "close": "إغلاق",
+    "cities": {
+      "Bakı": "باكو",
+      "Gəncə": "كنجه",
+      "Sumqayıt": "سومقاييت",
+      "Şəki": "شاكي",
+      "Lənkəran": "لنكران",
+      "Naxçıvan": "نخجوان"
+    }
   },
   "qibla": {
     "title": "القبلة",
@@ -347,7 +358,17 @@
     "calibrationSave": "تمت المعايرة",
     "calibrationCancel": "إلغاء",
     "calibrationValue": "المعايرة: {{degrees}}°",
-    "turnBy": "مدى الدوران"
+    "turnBy": "مدى الدوران",
+    "cityLabel": "المدينة",
+    "selectCity": "اختر المدينة",
+    "closeCity": "إغلاق",
+    "enableCompass": "تفعيل البوصلة",
+    "cityBaku": "باكو",
+    "cityGanja": "كنجه",
+    "citySumqayit": "سومقاييت",
+    "cityShaki": "شكي",
+    "cityLankaran": "لنكران",
+    "cityNakhchivan": "نخجوان"
   },
   "tasbeeh": {
     "title": "تسبيح",

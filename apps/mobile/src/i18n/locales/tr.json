@@ -318,7 +318,18 @@
     "today": "Bugün",
     "previousDay": "Önceki gün",
     "nextDay": "Sonraki gün",
-    "backToToday": "Bugüne dön"
+    "backToToday": "Bugüne dön",
+    "city": "Şehir",
+    "selectCity": "Şehir seç",
+    "close": "Kapat",
+    "cities": {
+      "Bakı": "Bakü",
+      "Gəncə": "Gence",
+      "Sumqayıt": "Sumgayıt",
+      "Şəki": "Şeki",
+      "Lənkəran": "Lenkeran",
+      "Naxçıvan": "Nahçıvan"
+    }
   },
   "qibla": {
     "title": "Kıble",
@@ -347,7 +358,17 @@
     "calibrationSave": "Kalibre edildi",
     "calibrationCancel": "İptal",
     "calibrationValue": "Kalibrasyon: {{degrees}}°",
-    "turnBy": "Dönüş"
+    "turnBy": "Dönüş",
+    "cityLabel": "Şehir",
+    "selectCity": "Şehir seçin",
+    "closeCity": "Kapat",
+    "enableCompass": "Pusulayı etkinleştir",
+    "cityBaku": "Bakü",
+    "cityGanja": "Gence",
+    "citySumqayit": "Sumgayıt",
+    "cityShaki": "Şeki",
+    "cityLankaran": "Lenkeran",
+    "cityNakhchivan": "Nahçıvan"
   },
   "tasbeeh": {
     "title": "Tesbih",

@@ -318,7 +318,18 @@
     "today": "Today",
     "previousDay": "Previous day",
     "nextDay": "Next day",
-    "backToToday": "Back to today"
+    "backToToday": "Back to today",
+    "city": "City",
+    "selectCity": "Choose a city",
+    "close": "Close",
+    "cities": {
+      "Bakı": "Baku",
+      "Gəncə": "Ganja",
+      "Sumqayıt": "Sumgait",
+      "Şəki": "Shaki",
+      "Lənkəran": "Lankaran",
+      "Naxçıvan": "Nakhchivan"
+    }
   },
   "qibla": {
     "title": "Qibla",
@@ -347,7 +358,17 @@
     "calibrationSave": "Calibrated",
     "calibrationCancel": "Cancel",
     "calibrationValue": "Calibration: {{degrees}}°",
-    "turnBy": "Turn by"
+    "turnBy": "Turn by",
+    "cityLabel": "City",
+    "selectCity": "Choose a city",
+    "closeCity": "Close",
+    "enableCompass": "Enable compass",
+    "cityBaku": "Baku",
+    "cityGanja": "Ganja",
+    "citySumqayit": "Sumgait",
+    "cityShaki": "Shaki",
+    "cityLankaran": "Lankaran",
+    "cityNakhchivan": "Nakhchivan"
   },
   "tasbeeh": {
     "title": "Tasbeeh",
