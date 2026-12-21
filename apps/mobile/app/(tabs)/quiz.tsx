@@ -546,7 +546,7 @@ export default function QuizScreen() {
                 </AppText>
 
                 <View style={styles.ladder}>
-                  {(game?.levelLadder ?? []).map((rung) => {
+                  {(game?.levelLadder ?? []).filter((rung) => rung.level === (game?.level ?? 1)).map((rung) => {
                     const done = rung.level <= clearedLevels;
                     const current = rung.level === (game?.level ?? 1);
 
@@ -851,8 +851,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 5,
-    marginTop: 14,
-    marginBottom: 16,
+    marginTop: 4,
+    marginBottom: 6,
   },
   rung: {
     minWidth: 60,
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  prompt: { marginVertical: 18 },
+  prompt: { marginVertical: 8 },
   options: { marginBottom: 14, gap: 2 },
   result: { borderRadius: 14, padding: 12, gap: 6 },
   hint: {
@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   eliminated: { opacity: 0.45 },
-  action: { marginTop: 14 },
+  action: { marginTop: 6 },
   sectionTitle: { marginBottom: 10 },
   lifelines: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lifeline: { flexGrow: 1, minWidth: 120 },

@@ -12,7 +12,7 @@ const envSchema = z.object({
   API_HOST: z.string().default('0.0.0.0'),
   API_PORT: z.coerce.number().int().positive().default(4000),
   API_URL: z.string().url().default('http://localhost:4000/api/v1'),
-  WEB_ORIGIN: z.string().default('http://localhost:3000,http://localhost:8081'),
+  WEB_ORIGIN: z.string().default('http://localhost:3000,http://localhost:8081,http://localhost:8082'),
   TRUST_PROXY: z.string().default('1'),
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32),

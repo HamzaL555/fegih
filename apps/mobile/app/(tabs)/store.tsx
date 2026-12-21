@@ -244,7 +244,7 @@ function BookCard({
   const cover = book.coverImage ?? book.coverUrl;
   return (
     <Card style={styles.bookCard}>
-      <BookCover uri={cover} size="thumb" />
+      <BookCover uri={cover} size="thumb" style={{ width: 96, height: 144, flexShrink: 0 }} />
       <View style={styles.bookBody}>
         <AppText variant="subtitle">{book.title}</AppText>
         {book.author ? <AppText variant="caption" color={colors.textMuted}>{book.author}</AppText> : null}
@@ -287,9 +287,9 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9 },
   bookList: { gap: 14 },
   bookCard: { flexDirection: 'row', gap: 12 },
-  bookBody: { flex: 1, justifyContent: 'space-between' },
+  bookBody: { flex: 1, minWidth: 0, justifyContent: 'space-between' },
   bookFooter: { gap: 8, marginTop: 10 },
-  bookActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4 },
+  bookActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
   pagination: { flexDirection: 'row', gap: 10, marginTop: 14 },
   pageButton: { flex: 1 },
 });

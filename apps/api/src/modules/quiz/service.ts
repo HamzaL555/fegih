@@ -453,18 +453,6 @@ export async function answerQuestion(userId: string, sessionId: string, question
     const gameOver = !isCorrect && !protectedBySecondChance;
     const sessionScore = gameOver ? 0 : session.score + points;
 
-    if (gameOver && session.score > 0) {
-      await applyPointChange(tx, {
-        userId,
-        amount: -session.score,
-        type: 'REFUND',
-        description: 'Yanlış cavab: oyun xalı hesabdan geri alındı',
-        sourceType: 'QUIZ_ANSWER',
-        sourceId: sq.id,
-        idempotencyKey: `quiz-wrong:${sq.id}`,
-        sessionId,
-      });
-    }
 
   const levelCorrect =
     session.questions.filter(
@@ -520,13 +508,26 @@ export async function answerQuestion(userId: string, sessionId: string, question
         ...(status === 'COMPLETED' ? { completedAt: new Date(), abandonedAt: null } : {}),
       },
     });
-    if (points) await applyPointChange(tx, { userId, amount: points, type: 'EARN_QUIZ', description: 'Correct quiz answer', sourceType: 'QUIZ_ANSWER', sourceId: sq.id, idempotencyKey: `quiz-answer:${sq.id}`, sessionId });
     await updateMissions(tx, userId, 'QUESTION_ANSWERED', 1);
     if (isCorrect) await updateMissions(tx, userId, 'CORRECT_ANSWER', 1);
     const achievements = await evaluateAchievements(tx, userId);
     if (status === 'COMPLETED') await tx.user.update({ where: { id: userId }, data: { totalGames: { increment: 1 } } });
 
     const won = status === 'COMPLETED' && !gameOver;
+    let userPoints = stats.points;
+    if (won && sessionScore > 0) {
+      const payout = await applyPointChange(tx, {
+        userId,
+        amount: sessionScore,
+        type: 'EARN_QUIZ',
+        description: 'Quiz game completed',
+        sourceType: 'QUIZ_SESSION',
+        sourceId: sessionId,
+        idempotencyKey: `quiz-session:${sessionId}`,
+        sessionId,
+      });
+      userPoints = payout.user.points;
+    }
     return {
       correct: isCorrect,
       skipped: false,
@@ -538,9 +539,9 @@ export async function answerQuestion(userId: string, sessionId: string, question
       correctAnswerId: correctAnswer.id,
       explanation: sq.question.explanation,
       pointsEarned: points,
-      pointsAwarded: points,
+      pointsAwarded: won ? sessionScore : 0,
       totalPoints: sessionScore,
-      userPoints: stats.points,
+      userPoints,
       stats: { correctAnswers: stats.correctAnswers, wrongAnswers: stats.wrongAnswers },
       achievements,
       level: session.currentLevel,
