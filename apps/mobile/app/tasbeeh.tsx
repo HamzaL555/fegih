@@ -164,11 +164,22 @@ export default function TasbeehScreen() {
           <Card style={styles.counterCard}>
             <AppText variant="label" color={colors.textMuted}>{active.name || t('tasbeeh.active')}</AppText>
             <View style={styles.dial}>
-              <View style={[styles.dialTrack, { borderColor: colors.border }]}>
-                <View style={[styles.dialProgress, { borderColor: colors.primary, transform: [{ rotate: `${-90 + progress * 360}deg` }] }]} />
-              </View>
-              <AppText variant="display" color={colors.primary} style={styles.dialValue}>{count}</AppText>
-              <AppText variant="caption" color={colors.textMuted}>{t('tasbeeh.target')}: {targetCount}</AppText>
+              <View style={[styles.dialTrack, { borderColor: colors.border }]} />
+              <View
+                style={[
+                  styles.dialProgress,
+                  {
+                    borderColor: colors.primary,
+                    transform: [{ rotate: `${-90 + progress * 360}deg` }],
+                  },
+                ]}
+              />
+              <AppText variant="display" color={colors.primary} style={styles.dialValue}>
+                {count}
+              </AppText>
+              <AppText variant="caption" color={colors.textMuted}>
+                {t('tasbeeh.target')}: {targetCount}
+              </AppText>
             </View>
             <Pressable
               onPress={increment}
