@@ -233,9 +233,8 @@ export default function TasbeehScreen() {
 
 const styles = StyleSheet.create({
   counterCard: { alignItems: 'center', gap: 12, paddingVertical: 24 },
-  dial: { alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
-  dialTrack: { position: 'absolute', width: 200, height: 200, borderRadius: 100, borderWidth: 10 },
-  dialProgress: { position: 'absolute', width: 200, height: 200, borderRadius: 100, borderWidth: 10, borderLeftColor: 'transparent', borderBottomColor: 'transparent' },
+  dial: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center', marginTop: 12, marginBottom: 8 },
+  dialTrack: { position: 'absolute', width: 200, height: 200, borderRadius: 100, borderWidth: 10 },  dialProgress: { position: 'absolute', width: 200, height: 200, borderRadius: 100, borderWidth: 10, borderLeftColor: 'transparent', borderBottomColor: 'transparent' },
   dialValue: { fontSize: 64, lineHeight: 72 },
   tapButton: { marginTop: 16, minHeight: 84, minWidth: 220, borderRadius: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   remaining: { marginTop: 4, textAlign: 'center' },
