@@ -54,6 +54,7 @@ export interface AuthData {
 
 export interface Book {
   id: EntityId;
+  slug?: string;
   title: string;
   subtitle?: string;
   author: string;

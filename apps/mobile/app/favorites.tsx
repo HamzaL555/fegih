@@ -52,7 +52,7 @@ export default function FavoritesScreen() {
         >
           <View style={styles.list}>
             {books.map((book) => (
-              <Card key={book.id} onPress={() => router.push({ pathname: '/books/[id]', params: { id: book.id } })}>
+              <Card key={book.id} onPress={() => router.push({ pathname: '/books/[id]', params: { id: book.slug || book.id } })}>
                 <AppText variant="subtitle">{book.title}</AppText>
                 {book.author ? <AppText color={colors.textMuted}>{book.author}</AppText> : null}
                 <PriceText value={book.price} currency={book.currency} />

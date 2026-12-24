@@ -40,7 +40,7 @@ rewardsRouter.use(requireAuth);
 rewardsRouter.get('/', async (request, response) => {
   const [rules, claims] = await Promise.all([
     prisma.rewardRule.findMany({ where: { event: 'DAILY_LOGIN', isActive: true, code: { startsWith: 'daily-day-' } }, orderBy: { createdAt: 'asc' } }),
-    prisma.dailyReward.findMany({ where: { userId: request.user!.id }, orderBy: { claimedAt: 'desc' }, take: 14 }),
+    prisma.dailyReward.findMany({ where: { userId: request.user!.id, rewardDate: rewardDayStart() }, orderBy: { claimedAt: 'desc' } }),
   ]);
   const data = rules.map((rule) => serializeRule(rule, claims.find((claim) => claim.rewardRuleId === rule.id)));
   response.json({ data, meta: { page: 1, limit: data.length || 1, total: data.length, totalPages: 1 } });

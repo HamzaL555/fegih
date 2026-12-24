@@ -26,11 +26,11 @@ export default function BookDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useRemoteQuery({ queryKey: ['book', id], queryFn: () => booksApi.byId(id), enabled: !!id });
   const addMutation = useMutation({
-    mutationFn: () => cartApi.addItem({ bookId: id, quantity: 1 }),
+    mutationFn: () => cartApi.addItem({ bookId: book!.id, quantity: 1 }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['cart'] }),
   });
   const wishlistMutation = useMutation({
-    mutationFn: () => booksApi.addToWishlist(id),
+    mutationFn: () => booksApi.addToWishlist(book!.id),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['users', 'me'] }),
   });
   const book = query.data;

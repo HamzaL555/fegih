@@ -96,9 +96,9 @@ booksRouter.get('/wishlist/me', requireAuth, async (request, response) => {
 });
 
 booksRouter.get('/:bookId', async (request, response) => {
-  const bookId = z.string().cuid().parse(request.params.bookId);
+  const bookId = z.string().trim().min(1).max(160).parse(request.params.bookId);
   const book = await prisma.book.findFirst({
-    where: { id: bookId, isActive: true, deletedAt: null },
+    where: { OR: [{ id: bookId }, { slug: bookId }], isActive: true, deletedAt: null },
     include: {
       categoryLinks: { include: { category: { select: { id: true, name: true, slug: true, iconUrl: true } } } },
       reviews: { where: { isApproved: true }, orderBy: { createdAt: 'desc' }, take: 30, include: { user: { select: { id: true, username: true, displayName: true, avatarUrl: true } } } },

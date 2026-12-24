@@ -52,7 +52,10 @@ export default function RewardsScreen() {
         emptyDescription={t('common.empty')}
       >
         <View style={styles.list}>
-          {query.data?.data.map((reward) => (
+          {query.data?.data.map((reward) => {
+            const rewardDay = reward.streakDay ?? reward.day ?? 0;
+            const isCurrentDay = rewardDay === Math.min(Math.max(user?.streak ?? 1, 1), 7);
+            return (
             <Card key={reward.id}>
               <View style={styles.row}>
                 <View style={styles.text}>
@@ -62,16 +65,17 @@ export default function RewardsScreen() {
                 {reward.icon ? <AppText variant="title">{reward.icon}</AppText> : null}
               </View>
               <View style={styles.footer}>
-                <AppText color={colors.primary}>{t('rewards.pointsRequired')}: {reward.pointsCost}</AppText>
+                <AppText color={colors.primary}>+{reward.points ?? reward.basePoints ?? 0} xal</AppText>
                 <Button
-                  label={reward.claimed ? t('rewards.claimed') : t('rewards.claim')}
+                  label={reward.claimed ? t('rewards.claimed') : isCurrentDay ? t('rewards.claim') : 'Kilidli'}
                   onPress={() => claimMutation.mutate(reward.id)}
-                  disabled={reward.claimed}
+                  disabled={reward.claimed || !isCurrentDay || claimMutation.isPending}
                   loading={claimMutation.isPending && claimMutation.variables === reward.id}
                 />
               </View>
             </Card>
-          ))}
+            );
+          })}
         </View>
       </RemoteState>
       {user?.points !== undefined ? <AppText color={colors.textMuted} style={styles.balance}>{t('home.pointsBalance')}: {user.points}</AppText> : null}

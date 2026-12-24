@@ -184,7 +184,7 @@ export default function StoreScreen() {
               <Reveal key={book.id ?? `${index}`} delay={Math.min(index, 8) * 60} distance={16}>
                 <BookCard
                   book={book}
-                  onDetails={() => router.push({ pathname: '/books/[id]', params: { id: book.id ?? '' } })}
+                  onDetails={() => router.push({ pathname: '/books/[id]', params: { id: book.slug || book.id || '' } })}
                   onAdd={() => addMutation.mutate(book.id ?? '')}
                   adding={addMutation.isPending && addMutation.variables === book.id}
                 />
