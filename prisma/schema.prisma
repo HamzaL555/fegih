@@ -1376,7 +1376,7 @@ model DailyAyah {
 
 model DailyInfo {
   id          String   @id @default(cuid())
-  day         DateTime @unique @db.Date
+  day         DateTime? @db.Date
   title       String   @db.VarChar(250)
   summary     String?  @db.Text
   content     String   @db.Text

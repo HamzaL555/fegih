@@ -110,8 +110,13 @@ islamicRouter.get('/hadiths/random', (_request, response) => {
 islamicRouter.get(['/info', '/islamic-info'], async (request, response) => {
   const day = utcDay(parse(z.object({ date: dateQuery }), request.query).date);
   response.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
-  const info = await prisma.dailyInfo.findFirst({ where: { day, isPublished: true }, orderBy: { publishedAt: 'desc' } }) ?? await prisma.dailyInfo.findFirst({ where: { day: { lte: day }, isPublished: true }, orderBy: { day: 'desc' } });
-  response.json({ data: info ? { ...info, date: info.day, description: info.summary ?? info.content, image: info.imageUrl } : null });
+  const infos = await prisma.dailyInfo.findMany({
+    where: { isPublished: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  const dayNumber = Math.floor(day.getTime() / 86_400_000);
+  const info = infos.length ? infos[dayNumber % infos.length] : null;
+  response.json({ data: info ? { ...info, date: day, description: info.summary ?? info.content, image: info.imageUrl } : null });
 });
 islamicRouter.get('/calendar', async (request, response) => {
   const query = parse(z.object({ from: dateQuery, to: dateQuery }), request.query);
