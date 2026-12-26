@@ -219,7 +219,7 @@ npm run dev --workspace @fegih/api      # API   → http://localhost:4000
 npm run dev --workspace @fegih/admin    # Admin → http://localhost:3000
 ```
 
-Giriş: `.env` faylındakı `ADMIN_EMAIL` və `ADMIN_PASSWORD` dəyərləri (default e-poçt: `admin@fegih.az`). Parolu görmək üçün:
+Giriş: `.env` faylındakı `ADMIN_EMAIL` və `ADMIN_PASSWORD` dəyərləri (default e-poçt: `[e-poçt ünvanı çıxarılıb]`). Parolu görmək üçün:
 
 ```bash
 Select-String ADMIN_PASSWORD .env   # PowerShell
@@ -294,7 +294,7 @@ Gerçek Stripe işə salmaq üçün `.env`-ə həqiqi `sk_test_…` açarını y
 
 `CASH_ON_DELIVERY` və `BANK_TRANSFER` Stripe-siz işləyir. Sifariş yaradılanda mağazaya **email** göndərilir — sifariş nömrəsi, məbləğ, məhsul sayı, müştəri adı/telefonu, şəhər və ünvan cədvəl formatında.
 
-Hədəf ünvan `.env`-dəki `ORDER_NOTIFICATION_EMAIL` (bu layihədə `ramil.soltan011@gmail.com`), yoxdursa `ADMIN_EMAIL`. `RESEND_API_KEY` boşdursa məktub konsola yazılır və API `emailDelivered: false` qaytarır — heç bir xəta atılmır, sifariş qaçmasın.
+Hədəf ünvan `.env`-dəki `ORDER_NOTIFICATION_EMAIL` (bu layihədə `[e-poçt ünvanı çıxarılıb]`), yoxdursa `ADMIN_EMAIL`. `RESEND_API_KEY` boşdursa məktub konsola yazılır və API `emailDelivered: false` qaytarır — heç bir xəta atılmır, sifariş qaçmasın.
 
 ### Ödəniş alındı (admin)
 
@@ -323,9 +323,9 @@ EXPO_ACCESS_TOKEN=...
 Hicri təqvim `Intl`in `islamic-umalqura` təqvimindən hesablanır (xarici API yoxdur, 0-4 ms). Endpoint-lər:
 
 - `GET /api/v1/islamic/calendar/month?year=&month=&lang=` — həmin hicri ayın günlər şablonu, bayram/ənamə işarələri və tədbirlər
-- `GET /api/v1/islamic/calendar/upcoming` — yaxınlaşan Ramazan/Novruz/Qurban bayramları
+- `GET /api/v1/islamic/calendar/upcoming` — yaxınlaşan Ramazan, Novruz və Qurban bayramları
 
-Novruz (Eid al-Fitr) 9/10, Qurban (Eid al-Adha) 10/12, Aşura 1/10, Arefə 12/9, Ləylətü’l-Qadr 9/27, İsra və Mi‘rac 7/27 avtomatik işarələnir.
+Ramazan 9/1-də başlayır; Ramazan bayramı 10/1–10/3, Qurban bayramı 12/10–12/12, Aşura 1/10, Arefə 12/9, Ləylətül-Qədr 9/27, İsra və Mi‘rac 7/27 tarixlərində qeyd olunur. Novruz ayrıca bayramdır və hicri təqvim hadisəsi kimi göstərilmir.
 
 ## Quran
 
