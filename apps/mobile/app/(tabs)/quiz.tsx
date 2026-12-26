@@ -387,12 +387,17 @@ export default function QuizScreen() {
 
             <View style={styles.rules}>
               {[
-                t('quiz.ruleLevels'),
-                t('quiz.rulePoints'),
-                t('quiz.ruleReset'),
+                '🎯 Oyun 15 səviyyədən ibarətdir. Hər səviyyədə 10 sual var.',
+                '⭐ Hər düzgün cavab cari səviyyənin nömrəsi qədər xal qazandırır.',
+                '❤️ İlk səhvdə bir həyat itirirsən, topladığın xallar qalır.',
+                '⛔ İkinci səhvdə oyun bitir və topladığın xalların 50%-i hesabına yazılır.',
+                '🏆 Bütün 15 səviyyəni tamamlasan, topladığın xalların 100%-ni qazanırsan.',
+                '🛡️ İkinci şans köməyi səhv cavabın cəzasından qoruyur.',
+                '⏭️ Sualı ötürmək də səhv cavab sayılır.',
+                '💎 Maksimum mümkün mükafat 1200 xaldır.',
               ].map((rule) => (
-                <AppText key={rule} color={colors.textMuted}>
-                  • {rule}
+                <AppText key={rule} color={colors.textMuted} style={styles.ruleText}>
+                  {rule}
                 </AppText>
               ))}
             </View>
@@ -838,7 +843,8 @@ export default function QuizScreen() {
 const styles = StyleSheet.create({
   gameTitle: { textAlign: 'center', marginBottom: 6 },
   body: { textAlign: 'center', marginBottom: 12 },
-  rules: { gap: 4, marginBottom: 16 },
+  rules: { gap: 9, marginBottom: 16 },
+  ruleText: { lineHeight: 21 },
   scoreHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
