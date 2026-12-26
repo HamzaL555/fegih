@@ -30,6 +30,7 @@ leaderboardRouter.get('/', async (request, response) => {
           AND points > 0
           AND username NOT ILIKE 'smoke%'
           AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'dbg%'
           AND username NOT ILIKE 'test%'
           AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
           AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
@@ -44,6 +45,7 @@ leaderboardRouter.get('/', async (request, response) => {
           AND points > 0
           AND username NOT ILIKE 'smoke%'
           AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'dbg%'
           AND username NOT ILIKE 'test%'
           AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
           AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
@@ -62,6 +64,7 @@ leaderboardRouter.get('/', async (request, response) => {
       AND status = 'ACTIVE'
       AND username NOT ILIKE 'smoke%'
           AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'dbg%'
           AND username NOT ILIKE 'test%'
           AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
           AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
@@ -77,6 +80,7 @@ leaderboardRouter.get('/', async (request, response) => {
       AND u.status = 'ACTIVE'
       AND u."username" NOT ILIKE 'smoke%'
       AND u."username" NOT ILIKE 'debug%'
+      AND u."username" NOT ILIKE 'dbg%'
       AND u."username" NOT ILIKE 'test%'
       AND LOWER(BTRIM(u."username")) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
       AND LOWER(BTRIM(COALESCE(u."displayName", ''))) <> 'quiz debug'
