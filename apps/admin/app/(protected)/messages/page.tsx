@@ -64,7 +64,7 @@ export default function MessagesPage() {
 
       <Card>
         <CardContent className="p-5">
-          <form onSubmit={submit} className="flex w-full min-w-0 flex-col gap-3 sm:flex-row" role="search">
+          <form onSubmit={submit} className="flex w-full min-w-0 flex-col gap-3" role="search">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -87,7 +87,7 @@ export default function MessagesPage() {
                   {value === "ALL" ? "Hamısı" : STATUS_LABELS[value]}
                 </Button>
               ))}
-              <Button type="submit" variant="outline" className="w-full sm:w-auto">Axtar</Button>
+              <Button type="submit" variant="outline" className="w-full sm:w-auto sm:ml-1">Axtar</Button>
             </div>
           </form>
           {unreadTotal > 0 ? (
