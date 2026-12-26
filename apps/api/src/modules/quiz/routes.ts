@@ -8,6 +8,7 @@ import { requireAuth } from '../../middleware/auth.js';
 import { writeLimiter } from '../../middleware/rate-limit.js';
 import { applyPointChange } from '../rewards/points.js';
 import { answerQuestion, finishGame, getGameState, startGame } from './service.js';
+import { getSystemSetting } from '../../lib/settings-cache.js';
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -78,9 +79,15 @@ quizRouter.post('/:gameId/lifelines/:type/use', writeLimiter, async (request, re
     const explanation = current.question.explanation;
     result = { ...result0, hint: explanation ? explanation.slice(0, Math.max(20, Math.ceil(explanation.length / 2))) : 'Şıklardan biri İslami biliklərə ən uyğun cavabdır.' };
   } else if (type === 'EXTRA_TIME') {
-    // Persist the extra seconds so a visible countdown actually grows.
-    await prisma.sessionQuestion.update({ where: { id: current.id }, data: { timeLimitSeconds: { increment: 15 } } });
-    result = { ...result0, extraSeconds: 15 };
+    const extraSeconds = Math.max(
+      1,
+      Math.min(120, Math.floor(Number(await getSystemSetting<number>('extraTimeSeconds')) || 15)),
+    );
+    await prisma.sessionQuestion.update({
+      where: { id: current.id },
+      data: { timeLimitSeconds: { increment: extraSeconds } },
+    });
+    result = { ...result0, extraSeconds };
   } else if (type === 'SECOND_CHANCE') {
     result = { ...result0, armedForQuestionId: current.questionId };
   }

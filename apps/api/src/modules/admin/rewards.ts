@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '../../config/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
 import { parse } from '../../lib/zod.js';
+import { invalidateSettingsCache } from '../../lib/settings-cache.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireAdmin } from '../../middleware/require-permission.js';
 import { writeLimiter } from '../../middleware/rate-limit.js';
@@ -32,5 +33,46 @@ export const adminRewardsRouter = Router(); adminRewardsRouter.use(levelsRouter,
 
 export const adminSettingsRouter = Router();
 adminSettingsRouter.use(requireAuth, roles);
-adminSettingsRouter.get('/', async (_request, response) => { const data = await prisma.systemSetting.findMany({ orderBy: [{ group: 'asc' }, { key: 'asc' }] }); response.json({ data: Object.fromEntries(data.map((item) => [item.key, item.value])) }); });
-adminSettingsRouter.put('/', writeLimiter, async (request, response) => { const input = parse(z.record(z.string(), z.unknown()), request.body); await prisma.$transaction(Object.entries(input).map(([key, value]) => prisma.systemSetting.upsert({ where: { key }, update: { value: value as Prisma.InputJsonValue, updatedById: request.user!.id }, create: { key, value: value as Prisma.InputJsonValue, valueType: 'JSON', updatedById: request.user!.id } }))); response.json({ data: input }); });
+
+const systemSettingsSchema = z.object({
+  maintenanceMode: z.boolean(),
+  registrationEnabled: z.boolean(),
+  extraTimeSeconds: z.number().int().min(1).max(120),
+  storeShippingFee: z.number().min(0).max(1000),
+});
+
+adminSettingsRouter.get('/', async (_request, response) => {
+  const keys = ['maintenanceMode', 'registrationEnabled', 'extraTimeSeconds', 'storeShippingFee'];
+  const rows = await prisma.systemSetting.findMany({ where: { key: { in: keys } } });
+  const stored = Object.fromEntries(rows.map((item) => [item.key, item.value]));
+
+  response.json({
+    data: {
+      maintenanceMode: stored.maintenanceMode === true,
+      registrationEnabled: stored.registrationEnabled !== false,
+      extraTimeSeconds: Number(stored.extraTimeSeconds ?? 15),
+      storeShippingFee: Number(stored.storeShippingFee ?? 0),
+    },
+  });
+});
+
+adminSettingsRouter.put('/', writeLimiter, async (request, response) => {
+  const input = parse(systemSettingsSchema, request.body);
+  const entries = [
+    ['maintenanceMode', input.maintenanceMode, 'BOOLEAN'],
+    ['registrationEnabled', input.registrationEnabled, 'BOOLEAN'],
+    ['extraTimeSeconds', input.extraTimeSeconds, 'INTEGER'],
+    ['storeShippingFee', input.storeShippingFee, 'DECIMAL'],
+  ] as const;
+
+  await prisma.$transaction(entries.map(([key, value, valueType]) =>
+    prisma.systemSetting.upsert({
+      where: { key },
+      update: { value: value as Prisma.InputJsonValue, valueType, group: 'general', updatedById: request.user!.id },
+      create: { key, value: value as Prisma.InputJsonValue, valueType, group: 'general', isPublic: false, updatedById: request.user!.id },
+    }),
+  ));
+
+  entries.forEach(([key]) => invalidateSettingsCache(key));
+  response.json({ data: input });
+});
