@@ -29,6 +29,10 @@ leaderboardRouter.get('/', async (request, response) => {
           AND status = 'ACTIVE'
           AND points > 0
           AND username NOT ILIKE 'smoke%'
+          AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'test%'
+          AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
+          AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
         ORDER BY points DESC, "createdAt" ASC
         LIMIT ${limit} OFFSET ${skip}
       `),
@@ -39,6 +43,10 @@ leaderboardRouter.get('/', async (request, response) => {
           AND status = 'ACTIVE'
           AND points > 0
           AND username NOT ILIKE 'smoke%'
+          AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'test%'
+          AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
+          AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
       `),
     ]);
     const total = Number(totals[0]?.count ?? 0);
@@ -53,6 +61,10 @@ leaderboardRouter.get('/', async (request, response) => {
     WHERE "deletedAt" IS NULL
       AND status = 'ACTIVE'
       AND username NOT ILIKE 'smoke%'
+          AND username NOT ILIKE 'debug%'
+          AND username NOT ILIKE 'test%'
+          AND LOWER(BTRIM(username)) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
+          AND LOWER(BTRIM(COALESCE("displayName", ''))) <> 'quiz debug'
   `);
   const grouped = await prisma.pointLedgerEntry.groupBy({ by: ['userId'], where: { amount: { gt: 0 }, createdAt: { gte: from }, userId: { in: eligibleUsers.map((user) => user.id) } }, _sum: { amount: true }, orderBy: { _sum: { amount: 'desc' } }, skip, take: limit });
   const counts = await prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
@@ -64,6 +76,10 @@ leaderboardRouter.get('/', async (request, response) => {
       AND u."deletedAt" IS NULL
       AND u.status = 'ACTIVE'
       AND u."username" NOT ILIKE 'smoke%'
+      AND u."username" NOT ILIKE 'debug%'
+      AND u."username" NOT ILIKE 'test%'
+      AND LOWER(BTRIM(u."username")) NOT IN ('dbg', 'debug', 'quiz debug', 'fegih_yoxlama2')
+      AND LOWER(BTRIM(COALESCE(u."displayName", ''))) <> 'quiz debug'
   `);
   const users = await prisma.user.findMany({ where: { id: { in: grouped.map((row) => row.userId) } }, select: { id: true, username: true, displayName: true, avatarUrl: true, level: true } });
   const byId = new Map(users.map((user) => [user.id, user]));
