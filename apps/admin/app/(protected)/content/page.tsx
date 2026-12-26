@@ -41,7 +41,35 @@ export default function ContentPage() {
         {tab === "event" ? <><Field label="Slug"><Input value={event.slug} onChange={(e) => setEvent({ ...event, slug: e.target.value })} /></Field><Field label="Başlıq"><Input value={event.title} onChange={(e) => setEvent({ ...event, title: e.target.value })} /></Field><Field label="Tarix"><Input type="date" value={event.startsAt} onChange={(e) => setEvent({ ...event, startsAt: e.target.value })} /></Field><Field label="Təsvir"><Textarea value={event.description} onChange={(e) => setEvent({ ...event, description: e.target.value })} /></Field></> : null}
         <Button onClick={submit} disabled={mutation.isPending}><Save className="mr-2 h-4 w-4" />Yadda et</Button>
       </CardContent></Card>
-      <Card><CardHeader><CardTitle>Mövcud məzmun</CardTitle><CardDescription>Son əlavə olunan DB qeydləri</CardDescription></CardHeader><CardContent>{activeQuery.isPending ? <LoadingState /> : activeQuery.isError ? <ErrorState error={activeQuery.error} onRetry={() => activeQuery.refetch()} /> : activeQuery.data.data.length === 0 ? <EmptyState title="Məzmun yoxdur" description="İlk qeydi yaradın." /> : <pre className="max-h-[34rem] overflow-auto rounded-lg bg-muted p-4 text-xs">{JSON.stringify(activeQuery.data.data, null, 2)}</pre>}</CardContent></Card>
+      <Card><CardHeader><CardTitle>Mövcud məzmun</CardTitle><CardDescription>Son əlavə olunan DB qeydləri</CardDescription></CardHeader><CardContent>{activeQuery.isPending ? <LoadingState /> : activeQuery.isError ? <ErrorState error={activeQuery.error} onRetry={() => activeQuery.refetch()} /> : activeQuery.data.data.length === 0 ? <EmptyState title="Məzmun yoxdur" description="İlk qeydi yaradın." /> : <div className="max-h-[34rem] space-y-3 overflow-y-auto">
+        {activeQuery.data.data.map((item, index) => (
+          <div key={String((item as Record<string, unknown>).id ?? index)} className="rounded-lg border p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-medium">Qeyd {index + 1}</span>
+            </div>
+            <div className="space-y-2">
+              {Object.entries(item as Record<string, unknown>)
+                .filter(([key, value]) => !["id", "createdAt", "updatedAt"].includes(key) && value !== null && value !== undefined && value !== "")
+                .map(([key, value]) => (
+                  <div key={key} className="grid gap-1 border-b pb-2 last:border-0 sm:grid-cols-[130px_1fr]">
+                    <span className="text-sm text-muted-foreground">{({
+                      day: "Tarix", surahNumber: "Surə", ayahNumber: "Ayə",
+                      reference: "İstinad", arabicText: "Ərəb dilində",
+                      translationText: "Tərcümə", title: "Başlıq",
+                      summary: "Qısa mətn", content: "Tam mətn",
+                      slug: "Slug", startsAt: "Tarix",
+                      description: "Təsvir", isPublished: "Dərc edilib",
+                      allDay: "Bütün gün"
+                    } as Record<string, string>)[key] ?? key}</span>
+                    <span className="whitespace-pre-wrap break-words text-sm">
+                      {typeof value === "boolean" ? (value ? "Bəli" : "Xeyr") : String(value)}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        ))}
+      </div>}</CardContent></Card>
     </div>
   </div>;
 }
