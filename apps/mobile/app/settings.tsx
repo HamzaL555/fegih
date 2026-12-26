@@ -159,9 +159,9 @@ export default function SettingsScreen() {
       <ScreenSection>
         <AppText variant="subtitle" style={styles.sectionTitle}>{t('settings.about')}</AppText>
         <Card>
-          <ListRow><AppText>{t('common.appName')}</AppText><AppText color={colors.textMuted}>{version}</AppText></ListRow>
-          <ListRow><AppText>{t('common.language')}</AppText><AppText color={colors.textMuted}>{locale === 'system' ? t('common.system') : (LOCALE_NAMES[locale] ?? locale.toUpperCase())}</AppText></ListRow>
-          <ListRow><AppText>{t('common.theme')}</AppText><AppText color={colors.textMuted}>{t(`common.${themeMode}`)}</AppText></ListRow>
+          <ListRow><View style={styles.aboutRow}><AppText>{t('common.appName')}</AppText><AppText color={colors.textMuted}>{version}</AppText></View></ListRow>
+          <ListRow><View style={styles.aboutRow}><AppText>{t('common.language')}</AppText><AppText color={colors.textMuted}>{locale === 'system' ? t('common.system') : (LOCALE_NAMES[locale] ?? locale.toUpperCase())}</AppText></View></ListRow>
+          <ListRow><View style={styles.aboutRow}><AppText>{t('common.theme')}</AppText><AppText color={colors.textMuted}>{t('common.' + themeMode)}</AppText></View></ListRow>
         </Card>
       </ScreenSection>
 
@@ -191,6 +191,8 @@ function NotificationRow({ label, value, onChange }: { label: string; value: boo
 
 const styles = StyleSheet.create({
   sectionTitle: { marginBottom: 10 },
+  aboutRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' },
+
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   choice: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10 },
   description: { marginBottom: 8 },
