@@ -59,8 +59,8 @@ export default function UsersPage() {
       <PageHeader title="İstifadəçilər" description="İstifadəçi hesablarını axtarın və bloklama vəziyyətini idarə edin" />
       <Card>
         <CardContent className="p-5">
-          <form onSubmit={submitSearch} className="grid gap-3 sm:grid-cols-[1fr_12rem_auto]" role="search">
-            <div className="relative">
+          <form onSubmit={submitSearch} className="grid w-full min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]" role="search">
+            <div className="relative min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="pl-9" placeholder="Ad, istifadəçi adı və ya e-poçt" aria-label="İstifadəçi axtarışı" />
             </div>
@@ -69,7 +69,7 @@ export default function UsersPage() {
               <option value="blocked">Bloklananlar</option>
               <option value="deleted">Silinmişlər</option>
             </Select>
-            <Button type="submit" variant="outline">Axtar</Button>
+            <Button type="submit" variant="outline" className="w-full sm:w-auto">Axtar</Button>
           </form>
         </CardContent>
       </Card>
@@ -85,6 +85,7 @@ export default function UsersPage() {
                 <div className="p-5"><EmptyState title="İstifadəçi tapılmadı" description="Axtarış meyarlarını dəyişin və ya API-də hələ istifadəçi yoxdur." /></div>
               ) : (
                 <>
+                  <div className="hidden md:block">
                   <Table>
                     <TableHeader><TableRow><TableHead>İstifadəçi</TableHead><TableHead>Rol</TableHead><TableHead>Status</TableHead><TableHead>Xal</TableHead><TableHead>Qeyd</TableHead><TableHead className="text-right">Əməliyyat</TableHead></TableRow></TableHeader>
                     <TableBody>
@@ -119,6 +120,45 @@ export default function UsersPage() {
                       })}
                     </TableBody>
                   </Table>
+                  </div>
+                  <div className="space-y-3 p-3 md:hidden">
+                    {query.data.data.map((user) => {
+                      const userStatus = user.status?.toUpperCase();
+                      const blocked = Boolean(user.isBlocked) || userStatus === "BLOCKED" || userStatus === "SUSPENDED";
+                      const deleted = Boolean(user.deletedAt) || userStatus === "DELETED";
+                      const name = user.fullName || user.displayName || [user.firstName, user.lastName].filter(Boolean).join(" ") || user.name || user.username || "Adsız istifadəçi";
+                      const contact = user.email || user.username || "—";
+                      const avatar = user.avatarUrl || user.profileImage;
+                      const roleName = typeof user.role === "string" ? user.role : user.role?.name || user.role?.code;
+                      return (
+                        <div key={user.id} className="space-y-3 rounded-lg border p-4">
+                          <div className="flex min-w-0 items-center gap-3">
+                            {avatar ? (
+                              <img src={avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                            ) : (
+                              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{getInitials(name)}</span>
+                            )}
+                            <div className="min-w-0">
+                              <p className="break-words font-medium">{name}</p>
+                              <p className="break-all text-xs text-muted-foreground">{contact}</p>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div><p className="text-muted-foreground">Rol</p><p>{roleName || "—"}</p></div>
+                            <div><p className="text-muted-foreground">Status</p><Badge variant={deleted ? "secondary" : blocked ? "destructive" : "success"}>{deleted ? "Silinmiş" : blocked ? "Bloklanıb" : "Aktiv"}</Badge></div>
+                            <div><p className="text-muted-foreground">Xal</p><p>{user.points ?? "—"}</p></div>
+                            <div><p className="text-muted-foreground">Qeydiyyat</p><p>{toDateLabel(user.createdAt)}</p></div>
+                          </div>
+                          <div className="border-t pt-3">
+                            <Button type="button" size="sm" className="w-full" variant={blocked ? "outline" : "destructive"} disabled={mutation.isPending || deleted} onClick={() => toggleBlock(user)}>
+                              {blocked ? <CheckCircle2 className="mr-1.5 h-4 w-4" /> : <Ban className="mr-1.5 h-4 w-4" />}
+                              {blocked ? "Bloku aç" : "Blokla"}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <div className="p-5 pt-4"><Pagination meta={query.data.meta} onPageChange={setPage} /></div>
                 </>
               )}

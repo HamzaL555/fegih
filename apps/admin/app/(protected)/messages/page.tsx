@@ -64,8 +64,8 @@ export default function MessagesPage() {
 
       <Card>
         <CardContent className="p-5">
-          <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row" role="search">
-            <div className="relative flex-1">
+          <form onSubmit={submit} className="flex w-full min-w-0 flex-col gap-3 sm:flex-row" role="search">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={input}
@@ -75,7 +75,7 @@ export default function MessagesPage() {
                 aria-label="Mesaj axtarışı"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               {(["ALL", "OPEN", "ANSWERED", "CLOSED"] as const).map((value) => (
                 <Button
                   key={value}
@@ -87,7 +87,7 @@ export default function MessagesPage() {
                   {value === "ALL" ? "Hamısı" : STATUS_LABELS[value]}
                 </Button>
               ))}
-              <Button type="submit" variant="outline">Axtar</Button>
+              <Button type="submit" variant="outline" className="w-full sm:w-auto">Axtar</Button>
             </div>
           </form>
           {unreadTotal > 0 ? (
@@ -113,6 +113,7 @@ export default function MessagesPage() {
                 </div>
               ) : (
                 <>
+                  <div className="hidden md:block">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -163,6 +164,48 @@ export default function MessagesPage() {
                       ))}
                     </TableBody>
                   </Table>
+                  </div>
+                  <div className="space-y-3 p-3 md:hidden">
+                    {query.data.data.map((thread) => (
+                      <Link
+                        key={thread.id}
+                        href={`/messages/${thread.id}`}
+                        className={`block space-y-3 rounded-lg border p-4 hover:bg-muted/50 ${thread.unread > 0 ? "bg-primary/5" : ""}`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                            {thread.unread > 0 ? <MessageSquare className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="break-words font-medium">{thread.subject}</p>
+                            <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
+                              {thread.lastMessage?.body ?? "-"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={STATUS_VARIANTS[thread.status] ?? "outline"}>
+                            {STATUS_LABELS[thread.status] ?? thread.status}
+                          </Badge>
+                          {thread.unread > 0 ? (
+                            <Badge variant="success">{thread.unread} oxunmamış</Badge>
+                          ) : null}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 border-t pt-3 text-sm">
+                          <div className="min-w-0">
+                            <p className="text-muted-foreground">İstifadəçi</p>
+                            <p className="break-all">{thread.user?.email ?? "-"}</p>
+                            <p className="text-xs text-muted-foreground">@{thread.user?.username}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Son mesaj</p>
+                            <p>{thread.lastMessage?.authorRole === "ADMIN" ? "Sizdən" : "İstifadəçidən"}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{toDateLabel(thread.lastMessageAt)}</p>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                   <div className="p-5 pt-4">
                     <Pagination meta={query.data.meta} onPageChange={setPage} />
                   </div>

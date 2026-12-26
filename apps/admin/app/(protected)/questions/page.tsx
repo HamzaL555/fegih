@@ -90,10 +90,10 @@ export default function QuestionsPage() {
       />
       <Card>
         <CardContent className="p-5">
-          <form onSubmit={submitSearch} className="flex flex-col gap-3 sm:flex-row" role="search">
-            <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="pl-9" placeholder="Sual mətnində axtar" aria-label="Sual axtarışı" /></div>
+          <form onSubmit={submitSearch} className="flex w-full min-w-0 flex-col gap-3 sm:flex-row" role="search">
+            <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="pl-9" placeholder="Sual mətnində axtar" aria-label="Sual axtarışı" /></div>
             <select
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              className="h-10 w-full sm:w-auto rounded-md border border-input bg-background px-3 text-sm"
               aria-label="Səviyyə filtri"
               value={levelId}
               onChange={(event) => { setLevelId(event.target.value); setPage(1); }}
@@ -107,7 +107,7 @@ export default function QuestionsPage() {
               ))}
             </select>
             <select
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              className="h-10 w-full sm:w-auto rounded-md border border-input bg-background px-3 text-sm"
               aria-label="Status filtri"
               value={status}
               onChange={(event) => { setStatus(event.target.value); setPage(1); }}
@@ -117,7 +117,7 @@ export default function QuestionsPage() {
               <option value="DRAFT">Qaralama</option>
               <option value="ARCHIVED">Arxiv</option>
             </select>
-            <Button type="submit" variant="outline">Axtar</Button>
+            <Button type="submit" variant="outline" className="w-full sm:w-auto">Axtar</Button>
           </form>
         </CardContent>
       </Card>
@@ -130,6 +130,7 @@ export default function QuestionsPage() {
           <Card className="overflow-hidden"><CardContent className="p-0">
             {query.data.data.length === 0 ? <div className="p-5"><EmptyState title="Sual tapılmadı" description="Yeni sual yaradın və ya filtrləri dəyişin." /></div> : (
               <>
+                <div className="hidden md:block">
                 <Table>
                   <TableHeader><TableRow><TableHead>Sual</TableHead><TableHead>Kateqoriya</TableHead><TableHead>Səviyyə</TableHead><TableHead>Xal</TableHead><TableHead>Cavablar</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Əməliyyat</TableHead></TableRow></TableHeader>
                   <TableBody>
@@ -158,6 +159,32 @@ export default function QuestionsPage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
+                <div className="space-y-3 p-3 md:hidden">
+                  {query.data.data.map((question) => (
+                    <div key={question.id} className="space-y-3 rounded-lg border p-4">
+                      <p className="font-medium">{questionText(question)}</p>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div><p className="text-muted-foreground">Kateqoriya</p><p>{relationName(question.category)}</p></div>
+                        <div><p className="text-muted-foreground">Səviyyə</p><p>{relationName(question.level)}</p></div>
+                        <div><p className="text-muted-foreground">Xal</p><p>{question.points ?? "—"}</p></div>
+                        <div><p className="text-muted-foreground">Cavablar</p><p>{question.answers?.length ?? question.answerCount ?? 0}</p></div>
+                      </div>
+                      <div className="flex items-center justify-between border-t pt-3">
+                        <span className={question.isActive === false ? "text-muted-foreground" : "text-emerald-600"}>
+                          {question.isActive === false ? "Arxiv" : "Aktiv"}
+                        </span>
+                        <div className="flex gap-1">
+                          {question.isActive === false ? (
+                            <Button variant="ghost" size="sm" onClick={() => restoreMutation.mutate(question.id)}>Bərpa et</Button>
+                          ) : null}
+                          <Button variant="ghost" size="icon" onClick={() => openEdit(question)} aria-label="Sualı redaktə et"><Pencil className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleting(question)} aria-label="Sualı arxivlə"><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
                 <div className="p-5 pt-4"><Pagination meta={query.data.meta} onPageChange={setPage} /></div>
               </>
             )}
