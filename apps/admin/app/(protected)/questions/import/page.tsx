@@ -125,7 +125,7 @@ export default function QuestionImportPage() {
 
   return (
     <div>
-      <PageHeader title="Sual idxalı" description="JSON faylı seçin, serverdə önizləmə nəticələrini yoxlayın və idxalı tamamlayın" />
+      <PageHeader title="Sual idxalı" description="Sual faylını seçin, sualları yoxlayın və sistemə əlavə edin." />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <Card className="h-fit">
           <CardHeader><CardTitle>1. Fayl seçin</CardTitle><CardDescription>Fayl birbaşa API-yə göndərilir; lokal biznes məlumatı saxlanmır.</CardDescription></CardHeader>

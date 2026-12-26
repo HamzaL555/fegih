@@ -30,8 +30,8 @@ export default function ContentPage() {
   const submit = () => mutation.mutate({ kind: tab, payload: tab === "ayah" ? { ...ayah, surahNumber: Number(ayah.surahNumber), ayahNumber: Number(ayah.ayahNumber), day: new Date(`${ayah.day}T00:00:00Z`).toISOString() } : tab === "info" ? { ...info, isPublished: true } : { ...event, startsAt: new Date(`${event.startsAt}T00:00:00Z`).toISOString(), isPublished: true, allDay: true } });
 
   return <div className="space-y-6">
-    <PageHeader title="İslami kontent" description="Daily Ayah, məlumat və təqvim hadisələrini mobil tətbiqə bağlı DB-dən idarə edin" />
-    <div className="flex flex-wrap gap-2">{([{ key: "ayah", label: "Daily Ayah", icon: BookOpen }, { key: "info", label: "İslami məlumat", icon: BookOpen }, { key: "event", label: "Təqvim", icon: CalendarDays }] as const).map((item) => <Button key={item.key} variant={tab === item.key ? "default" : "outline"} onClick={() => setTab(item.key)}><item.icon className="mr-2 h-4 w-4" />{item.label}</Button>)}</div>
+    <PageHeader title="İslami kontent" description="Günün ayəsi, məlumat və təqvim hadisələrini mobil tətbiqə bağlı DB-dən idarə edin" />
+    <div className="flex flex-wrap gap-2">{([{ key: "ayah", label: "Günün ayəsi", icon: BookOpen }, { key: "info", label: "İslami məlumat", icon: BookOpen }, { key: "event", label: "Təqvim", icon: CalendarDays }] as const).map((item) => <Button key={item.key} variant={tab === item.key ? "default" : "outline"} onClick={() => setTab(item.key)}><item.icon className="mr-2 h-4 w-4" />{item.label}</Button>)}</div>
     {mutation.isError ? <Alert variant="error">{toApiError(mutation.error).message}</Alert> : null}
     {mutation.isSuccess ? <Alert variant="success">Kontent əlavə edildi.</Alert> : null}
     <div className="grid gap-6 xl:grid-cols-2">

@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export default function SettingsPage() {
   return <div>
-    <PageHeader title="Tənzimləmələr" description="Server tənzimləmələrini redaktə edin və /admin/settings endpoint-i vasitəsilə saxlayın" />
+    <PageHeader title="Tənzimləmələr" description="Tətbiqin ümumi parametrlərini buradan dəyişə bilərsiniz." />
     <Card className="max-w-5xl"><CardHeader><CardTitle>Qlobal tənzimləmələr</CardTitle><CardDescription>Mətn, rəqəm, boolean, JSON və null dəyərləri dəstəklənir.</CardDescription></CardHeader><CardContent><SettingsForm /></CardContent></Card>
   </div>;
 }

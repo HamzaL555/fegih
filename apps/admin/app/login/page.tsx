@@ -51,7 +51,7 @@ export default function LoginPage() {
         <div className="mb-7 flex flex-col items-center text-center">
           <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20"><BookOpen className="h-7 w-7" /></span>
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">Fegih</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Admin Panel</h1>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">İdarəetmə paneli</h1>
           <p className="mt-2 text-sm text-muted-foreground">İdarəetmə panelinə daxil olun</p>
         </div>
 

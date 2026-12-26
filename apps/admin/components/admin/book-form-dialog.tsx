@@ -60,7 +60,7 @@ export function BookFormDialog({ open, onOpenChange, book, categories, onSubmit,
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{book ? "Kitabı redaktə et" : "Yeni kitab"}</DialogTitle>
-          <DialogDescription>Kitab URL-i və ya şəkil faylı əlavə edin. Şəkil faylı əvvəlcə /admin/uploads endpoint-inə yüklənir.</DialogDescription>
+          <DialogDescription>Kitabın internet ünvanını və ya üz qabığının şəklini əlavə edin.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-5" noValidate>
           {error ? <Alert variant="error">{error}</Alert> : null}

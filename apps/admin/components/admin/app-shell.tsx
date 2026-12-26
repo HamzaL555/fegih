@@ -61,7 +61,7 @@ function Brand() {
       </span>
       <span>
         <span className="block text-lg font-semibold tracking-tight">Fegih</span>
-        <span className="block text-xs text-muted-foreground">Admin Panel</span>
+        <span className="block text-xs text-muted-foreground">İdarəetmə paneli</span>
       </span>
     </Link>
   );
