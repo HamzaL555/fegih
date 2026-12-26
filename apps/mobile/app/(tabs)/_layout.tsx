@@ -123,6 +123,12 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => <TabIcon focused={focused} Icon={ProfileIcon} />,
         }}
       />
+      <Tabs.Screen name="quran" options={{ href: null }} />
+      <Tabs.Screen name="quran/[number]" options={{ href: null }} />
+      <Tabs.Screen name="tasbeeh" options={{ href: null }} />
+      <Tabs.Screen name="prayer" options={{ href: null }} />
+      <Tabs.Screen name="islamic-info" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }
