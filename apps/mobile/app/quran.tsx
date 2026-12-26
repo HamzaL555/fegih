@@ -59,8 +59,8 @@ export default function QuranScreen() {
 
     <ScreenSection>
       <View style={styles.searchRow}>
-        <TextField label={t('quran.search')} placeholder={t('quran.searchPlaceholder')} value={search} onChangeText={setSearch} onSubmitEditing={submitSearch} returnKeyType="search" />
-        <AppText variant="label" color={colors.primary} onPress={submitSearch}>{t('quran.search')}</AppText>
+        <TextField containerStyle={{ flex: 1, minWidth: 0, marginBottom: 0 }} label={t('quran.search')} placeholder={t('quran.searchPlaceholder')} value={search} onChangeText={setSearch} onSubmitEditing={submitSearch} returnKeyType="search" />
+        <AppText variant="label" color={colors.primary} style={{ flexShrink: 0, paddingVertical: 16 }} onPress={submitSearch}>{t('quran.search')}</AppText>
       </View>
     </ScreenSection>
 
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   reference: { marginTop: 4 },
   arabic: { textAlign: 'center', fontSize: 30, lineHeight: 52, marginVertical: 18 },
   translation: { textAlign: 'center' },
-  searchRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionTitle: { marginBottom: 12 },
   surahList: { gap: 8 },
   surahRow: { minHeight: 68, borderWidth: 1, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
