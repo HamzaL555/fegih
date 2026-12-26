@@ -69,7 +69,7 @@
   },
   "home": {
     "greeting": "Salam aleykum",
-    "subtitle": "Hər gün bir az bilik.",
+    "subtitle": "Hər gün yeni biliklər kəşf et.",
     "dailyAyah": "Günün ayəsi",
     "readMore": "Daha oxu",
     "quickAccess": "Tez-tez istifadə",
@@ -88,7 +88,7 @@
   },
   "quiz": {
     "title": "İslam viktorinası",
-    "subtitle": "Maraqlı bir öyrənmək üçün yarış.",
+    "subtitle": "Öyrən, yarış və uğur qazan!",
     "start": "Viktorinaya başla",
     "startQuiz": "Yeni viktorina başla",
     "questionOf": "{{current}}-cu / {{total}} sual",
@@ -157,9 +157,9 @@
   },
   "store": {
     "title": "Mağaza",
-    "subtitle": "Öyrənmə yolunuz üçün kitablıqlar.",
+    "subtitle": "Öyrənmə yolunda sənə kömək edəcək kitablar.",
     "categories": "Kateqoriyalar",
-    "all": "Bütün kitablıqlar",
+    "all": "Bütün kitablar",
     "books": "Kitablıqlar",
     "search": "Kitab axtar",
     "addToCart": "Səbətə əlavə et",
@@ -218,7 +218,7 @@
     "welcome": "Fegih-ə xoş gəlmisiniz",
     "loginTitle": "Daxil ol",
     "registerTitle": "Hesab yaradın",
-    "loginSubtitle": "Öyrənmə yolunuz davam etsin.",
+    "loginSubtitle": "Öyrənmə yolun davam etsin.",
     "registerSubtitle": "Bu gün Fegih ilə öyrənməyə başlayın.",
     "identifierLabel": "E-poçt, telefon və ya istifadəçi adı",
     "identifierPlaceholder": "E-poçt, telefon və ya istifadəçi adı",
@@ -399,7 +399,7 @@
   },
   "missions": {
     "title": "Missiyalar",
-    "subtitle": "Kiçik addımlar, davamlı bilik.",
+    "subtitle": "Öyrənməyə davam et və nailiyyətlərini qeyd et.",
     "progress": "İrəliləyiş",
     "completed": "Tamamlandı",
     "points": "Mükafat",
