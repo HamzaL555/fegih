@@ -250,7 +250,7 @@ async function startSualCavab(
         status: 'IN_PROGRESS',
         questionCount: TOTAL_QUESTIONS,
         currentLevel: 1,
-        livesRemaining: game.startingLives,
+        livesRemaining: 2,
         startedAt: new Date(),
         expiresAt: new Date(Date.now() + 6 * 60 * 60_000),
         questions: {
@@ -359,6 +359,7 @@ export async function getGameState(userId: string, sessionId: string) {
     gameId: session.gameId,
     name: session.game.name,
     mode: 'SUAL_CAVAB' as const,
+    livesRemaining: session.livesRemaining,
     status: session.status,
     /** The full ladder: 15 levels x 10 questions. */
     totalQuestions: TOTAL_QUESTIONS,

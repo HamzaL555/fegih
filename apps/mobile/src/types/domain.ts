@@ -122,6 +122,7 @@ export interface QuizGame {
   gameId?: EntityId;
   name?: string;
   status?: string;
+  livesRemaining?: number;
   /** Always `SUAL_CAVAB`: 15 levels, 10 questions each, level N worth N points. */
   mode?: 'SUAL_CAVAB';
   /** 1-based level the run is on. */
@@ -173,6 +174,7 @@ export interface AnswerResult {
   skipped?: boolean;
   /** A wrong answer (or a skipped question) ends the run and zeroes the score. */
   gameOver?: boolean;
+  livesRemaining?: number;
   reason?: 'WRONG' | 'SKIPPED' | 'COMPLETED' | null;
   /** The whole 15-level ladder was cleared without a mistake. */
   completedRun?: boolean;

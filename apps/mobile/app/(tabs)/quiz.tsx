@@ -144,6 +144,7 @@ export default function QuizScreen() {
     },
 
     onSuccess: (result) => {
+      setGame((current) => current && result.livesRemaining !== undefined ? { ...current, livesRemaining: result.livesRemaining } : current);
       setAnswerResult(result);
       setLifelineEffect(undefined);
       setActionError(undefined);
@@ -488,6 +489,8 @@ export default function QuizScreen() {
 
                     <AppText variant="title" color={colors.primary}>
                       {points(game?.score ?? 0)}
+                    </AppText>
+                    <AppText color={colors.danger}>❤️ {game?.livesRemaining ?? 2}
                     </AppText>
                   </View>
 
